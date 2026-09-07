@@ -1,0 +1,40 @@
+schema_version: continuity-fragment/v0
+id: decision.generated-artifact-lifecycle-v0
+kind: decision
+status: confirmed
+subject:
+  name: Generated artifact lifecycle in v0
+  scope: continuity-concentrator-v0
+summary: >
+  Generated bundle and manifest artifacts are provisional recovery surfaces.
+  In v0 they may be written only under `var/generated/continuity/` by explicit
+  `output.artifact_mode=generate_missing`, and promotion is manual after review.
+rationale:
+  - Generated continuity text can look confirmed even when it is inferred.
+  - Keeping generated artifacts outside `examples/` prevents accidental promotion to source truth.
+  - Manual promotion preserves human judgment until the write boundary is better understood.
+contracts:
+  - "`continuity_bundle` may write generated artifacts only when `artifact_mode` is `generate_missing`."
+  - "Generated artifacts stay under `var/generated/continuity/`."
+  - Generated artifacts are not durable truth until reviewed and intentionally promoted.
+  - v0 has no automatic MCP or CLI promotion path.
+non_goals:
+  - "No automatic copy from `var/generated/continuity/` into `examples/`."
+  - No global source adapter expansion as part of generation.
+  - No human acceptance, audit acceptance, or priority decision.
+evidence:
+  - type: file
+    ref: docs/generated-artifact-lifecycle.md
+  - type: file
+    ref: docs/mcp-continuity-bundle-contract.md
+  - type: file
+    ref: tests/test_continuity_bundle_tool.py
+freshness:
+  last_checked: "2026-06-25T00:00:00+09:00"
+  stale_when:
+    - A promotion CLI or write-capable MCP tool is introduced.
+    - "Generated artifact storage moves away from `var/generated/continuity/`."
+    - "`output.artifact_mode` changes."
+related:
+  - decision.repo-local-v0
+  - design.continuity-boundary

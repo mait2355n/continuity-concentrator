@@ -1,0 +1,52 @@
+schema_version: continuity-debt/v0
+task: Add a first `continuity_bundle` MCP tool to Continuity Concentrator.
+recorded_at: "2026-06-25T00:00:00+09:00"
+items:
+  - id: debt.bundle-schema
+    kind: missing_contract
+    summary: Normative Continuity Bundle schema now exists.
+    impact: Closed by `docs/schemas/continuity-bundle-v0.schema.json`.
+    next_action: Keep schema and examples synchronized when the bundle shape changes.
+    status: closed
+  - id: debt.tool-input-contract
+    kind: unresolved_decision
+    summary: The first MCP tool input fields are now represented by request and response schemas.
+    impact: Closed by `continuity-bundle-request/v0` and `continuity-bundle-response/v0`.
+    next_action: Revise schemas only with matching fixture and behavior tests.
+    status: closed
+  - id: debt.fixture-policy
+    kind: unresolved_decision
+    summary: Example artifacts are now test fixtures and recovery examples for the prototype.
+    impact: Closed by schema and reference-integrity tests over `examples/`.
+    next_action: Keep examples intentionally small and revise them with tests.
+    status: closed
+  - id: debt.deterministic-selection
+    kind: missing_behavior
+    summary: Deterministic repo-local selection is implemented.
+    impact: Closed by `src/continuity_concentrator/bundle.py` selector logic and behavior tests.
+    next_action: Keep selector behavior covered when graph artifacts change.
+    status: closed
+  - id: debt.live-mcp-smoke
+    kind: missing_verification
+    summary: Local MCP stdio startup is smoke-tested.
+    impact: Closed by `ContinuityBundleMcpSmokeTests`.
+    next_action: Keep smoke coverage before global registration changes.
+    status: closed
+  - id: debt.task-specific-artifact-generation
+    kind: missing_behavior
+    summary: Explicit generated bundle and manifest artifact writes are implemented.
+    impact: Closed by `output.artifact_mode=generate_missing`, generated artifact schema checks, and non-mutation tests.
+    next_action: Keep generated writes explicit and confined to `var/generated/continuity/`.
+    status: closed
+  - id: debt.generated-artifact-promotion
+    kind: unresolved_decision
+    summary: Generated artifacts now have a v0 manual review, promotion, cleanup, and discard policy.
+    impact: Closed by `docs/generated-artifact-lifecycle.md` and `decision.generated-artifact-lifecycle-v0`.
+    next_action: Keep automatic promotion out of v0 unless a separate write-capable surface is designed.
+    status: closed
+  - id: debt.registration-and-skill-deployment
+    kind: unresolved_decision
+    summary: Project-local MCP deployment and a repo-local plugin package draft exist; global MCP registration and plugin or skill installation remain deliberate manual decisions.
+    impact: Other sessions can inspect the repo-local plugin package and run the server from this workspace, but cannot assume global tool, plugin, or skill availability.
+    next_action: Select one runtime activation path in `docs/activation-decision.md`.
+    status: open

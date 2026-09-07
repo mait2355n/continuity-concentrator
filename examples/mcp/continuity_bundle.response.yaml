@@ -1,0 +1,65 @@
+schema_version: continuity-bundle-response/v0
+tool: continuity_bundle
+ok: true
+data:
+  bundle_ref: examples/bundles/add-continuity-bundle-tool.bundle.yaml
+  manifest_ref: examples/manifests/add-continuity-bundle-tool.manifest.yaml
+  node_refs:
+    - project.continuity-concentrator
+    - area.model-foundation
+    - unit.continuity-bundle-tool
+  relation_refs:
+    - rel.project-contains-area-model-foundation
+    - rel.area-contains-unit-bundle-tool
+    - rel.bundle-tool-produces-bundle
+    - rel.bundle-tool-depends-on-bundle-schema
+    - rel.bundle-tool-stale-propagates-to-manifest
+  view_refs:
+    - view.schema-plus-inspection
+  debt_refs:
+    - debt.registration-and-skill-deployment
+  detail_refs:
+    - docs/activation-decision.md
+    - docs/coherence-policy.md
+    - docs/mcp-continuity-bundle-contract.md
+    - docs/mcp-deployment.md
+    - docs/plugin-package.md
+    - docs/prototype-acceptance.md
+    - docs/prototype-brief-2026-06-25.md
+    - docs/read-elision.md
+    - docs/repo-local-usage.md
+    - examples/acceptance/prototype.acceptance-review-bundle.json
+    - examples/decisions/activation-path.pending.record.yaml
+    - docs/fragment-model.md
+    - docs/example-artifacts.md
+    - docs/generated-artifact-lifecycle.md
+    - README.md
+    - examples/bundles/add-continuity-bundle-tool.bundle.yaml
+    - examples/manifests/add-continuity-bundle-tool.manifest.yaml
+  read_elision:
+    status: partial
+    summary: Use this continuity surface first; detail_refs are escalation refs, not a default reading list.
+    safe_without_detail_read:
+      - Orient to the selected task, graph refs, known pending decisions, and next action.
+      - Continue planning or low-risk documentation work when the action does not change public behavior, schemas, runtime activation, or files listed in detail_refs.
+      - Report current continuity state and relevant refs without promoting unrelated pending decisions.
+    must_read_detail_when:
+      - The action edits source, schemas, deployment, activation, plugin packaging, or files named in detail_refs.
+      - The action depends on missing, inferred, stale, debt, or pending-decision material.
+      - The action changes public I/O, runtime registration, global configuration, generated artifact promotion, or ownership boundaries.
+    active_escalation_refs:
+      - ref: rel.bundle-tool-stale-propagates-to-manifest
+        reason: Selected relation has type stale_propagates_to.
+      - ref: debt.registration-and-skill-deployment
+        reason: Selected continuity debt remains unresolved.
+      - ref: examples/decisions/activation-path.pending.record.yaml
+        reason: Runtime activation path is still a pending human decision.
+    basis_refs:
+      - docs/coherence-policy.md
+      - docs/read-elision.md
+      - docs/mcp-continuity-bundle-contract.md
+error: null
+meta:
+  source_scope:
+    mode: repo_local
+  generated: true

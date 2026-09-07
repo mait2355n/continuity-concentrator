@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "continuity-manifest-v0.schema.json",
+  "title": "Continuity Manifest v0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "task", "context", "consulted", "nodes", "relations", "views", "missing", "inferred", "stale_candidates", "debt"],
+  "properties": {
+    "schema_version": { "const": "continuity-manifest/v0" },
+    "task": { "type": "string", "minLength": 1 },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["current_state", "action", "detail_refs"],
+      "properties": {
+        "current_state": { "type": "string", "minLength": 1 },
+        "action": { "type": "string", "minLength": 1 },
+        "detail_refs": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "consulted": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "nodes": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "relations": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "views": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "missing": { "$ref": "#/$defs/open_item_list" },
+    "inferred": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["claim", "basis", "status"],
+        "properties": {
+          "claim": { "type": "string", "minLength": 1 },
+          "basis": { "type": "string", "minLength": 1 },
+          "status": { "$ref": "#/$defs/status" }
+        }
+      }
+    },
+    "stale_candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "reason"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "reason": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "debt": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+  },
+  "$defs": {
+    "status": {
+      "type": "string",
+      "enum": ["draft", "inferred", "confirmed", "stale", "superseded", "active", "open", "pending"]
+    },
+    "open_item_list": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "reason", "impact"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "reason": { "type": "string", "minLength": 1 },
+          "impact": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

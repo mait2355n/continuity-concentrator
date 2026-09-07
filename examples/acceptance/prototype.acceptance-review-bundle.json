@@ -1,0 +1,222 @@
+{
+  "schema_version": "acceptance-review-bundle/v1",
+  "original_request": "Design and implement a first Continuity Concentrator prototype for coding-agent continuity work.",
+  "final_artifact": {
+    "kind": "repo-local prototype",
+    "reference": "/absolute/path/to/continuity-concentrator",
+    "summary": "Repo-local Continuity Concentrator prototype with schema-backed examples, non-writing continuity_bundle selection by default, explicit provisional generation, additive read-only resolve_references, coherence policy, read-elision surfaces, project-local skill source, plugin package draft, activation decision surface, and prototype acceptance evidence."
+  },
+  "deterministic_audits": [
+    {
+      "phase": "audit_plan",
+      "status": "warn",
+      "summary": "Plan for adding this acceptance review bundle was complete enough to proceed. The remaining minimality warning is recorded as residual review context because the implementation uses the existing acceptance-review-bundle/v1 shape and adds no runtime capability.",
+      "findings": [
+        {
+          "severity": "minor",
+          "category": "minimality",
+          "summary": "semantic-guard continued to report minimality justification missing even after the plan stated the existing standard artifact was being reused."
+        }
+      ]
+    },
+    {
+      "phase": "audit_conventions",
+      "status": "pass",
+      "summary": "Prototype acceptance evidence document passed the base contract convention audit.",
+      "findings": []
+    },
+    {
+      "phase": "finish_check",
+      "status": "pass",
+      "summary": "Previous finish check passed after acceptance evidence, residual risks, and non-activation boundaries were stated.",
+      "findings": []
+    }
+  ],
+  "llm_reviews": [],
+  "adopted_supplements": [
+    {
+      "source": "semantic-implementation skill guidance",
+      "target": "final human evaluation material",
+      "supplement": "Create an acceptance_review_bundle and keep final_human_decision.status pending.",
+      "reason": "The prototype now has enough repo-local evidence to prepare for human review without deciding acceptance automatically.",
+      "evidence": "examples/acceptance/prototype.acceptance-review-bundle.json"
+    }
+  ],
+  "rejected_supplements": [],
+  "deferred_supplements": [
+    {
+      "source": "docs/activation-decision.md",
+      "target": "runtime activation",
+      "supplement": "Select repo-local only, install plugin, global MCP only, or defer.",
+      "reason": "Runtime activation changes Codex state and needs explicit human selection.",
+      "decision_needed": "Human selects one activation path before runtime-changing commands are run."
+    },
+    {
+      "source": "docs/prototype-brief-2026-06-25.md",
+      "target": "external source adapters",
+      "supplement": "Add broader discovery or external adapters.",
+      "reason": "Repo-local deployment and acceptance should be proven before broad source discovery expands scope.",
+      "decision_needed": "Human accepts or revises the repo-local prototype and chooses the next implementation slice."
+    }
+  ],
+  "execution_evidence": [
+    {
+      "kind": "test",
+      "command_or_reference": "uv run --locked --offline --python 3.13 --extra test python -m unittest discover -s tests -q",
+      "result": "Observed 2026-09-01 from this source checkout after bounded freshness and escalation additions: Ran 114 tests ... OK.",
+      "passed": true
+    },
+    {
+      "kind": "test",
+      "command_or_reference": "tests/test_reference_resolver.py and examples/mcp/resolve_references.response.yaml",
+      "result": "The direct core, source-checkout CLI, MCP wrapper, and MCP stdio paths match bounded resolver behavior; the default literal response omits the full UUID, while stale, ambiguous, collision, and limit failures remain explicit.",
+      "passed": true
+    },
+    {
+      "kind": "test",
+      "command_or_reference": "uv run --locked --offline --python 3.11 --extra test python -m unittest discover -s tests -q",
+      "result": "Observed 2026-08-25T16:09:24+09:00 on CPython 3.11.15 from this source checkout: Ran 106 tests ... OK.",
+      "passed": true
+    },
+    {
+      "kind": "file",
+      "command_or_reference": "docs/coherence-policy.md, docs/read-elision.md, and data.read_elision.active_escalation_refs in examples/mcp/continuity_bundle.response.yaml",
+      "result": "The MCP response and task bundle expose when detail refs can stay unread, when deeper reads are mandatory, and which selected refs actively triggered escalation.",
+      "passed": true
+    },
+    {
+      "kind": "plugin_validator",
+      "command_or_reference": "uv run --python 3.13 --with pyyaml python ${CODEX_HOME:-$HOME/.codex}/skills/.system/plugin-creator/scripts/validate_plugin.py plugins/continuity-concentrator",
+      "result": "Latest observed after adding this bundle: plugin validation passed.",
+      "passed": true
+    },
+    {
+      "kind": "codex_cli",
+      "command_or_reference": "codex mcp list --json and codex plugin list searched for continuity-concentrator",
+      "result": "No continuity-concentrator entry was observed in global MCP or installed plugin lists.",
+      "passed": true
+    },
+    {
+      "kind": "semantic_guard_audit",
+      "command_or_reference": "semantic-guard audit-conventions --kind document --file docs/read-elision.md",
+      "result": "Latest observed after adding explicit contract shape: status=pass, score=1.0.",
+      "passed": true
+    },
+    {
+      "kind": "semantic_guard_audit",
+      "command_or_reference": "semantic-guard audit-conventions --kind document --file docs/coherence-policy.md",
+      "result": "Latest observed after adding explicit contract and record-surface shape: status=pass, score=1.0.",
+      "passed": true
+    }
+  ],
+  "residual_risks": [
+    {
+      "risk": "Final human acceptance remains pending.",
+      "severity": "major",
+      "mitigation": "Keep final_human_decision.status as pending and present this bundle for user review.",
+      "owner": "human"
+    },
+    {
+      "risk": "Runtime activation path remains pending human decision.",
+      "severity": "major",
+      "mitigation": "Use docs/activation-decision.md before running plugin or MCP registration commands.",
+      "owner": "human"
+    },
+    {
+      "risk": "Command evidence can stale when dependencies, Codex CLI behavior, or plugin behavior changes.",
+      "severity": "minor",
+      "mitigation": "Re-run tests, validator, convention audits, and runtime absence checks before activation or publication claims.",
+      "owner": "maintainer"
+    },
+    {
+      "risk": "Read-elision wording can be over-trusted as permission to skip evidence for risky edits.",
+      "severity": "major",
+      "mitigation": "Keep must_read_detail_when explicit and require detail reads for source, schema, activation, registration, generated promotion, stale, inferred, debt, or pending-decision dependent work.",
+      "owner": "maintainer"
+    },
+    {
+      "risk": "active_escalation_refs are rule-derived and response-local, not a full graph consistency solver.",
+      "severity": "major",
+      "mitigation": "Use docs/coherence-policy.md as the v0 boundary and keep conflicts, overlaps, stale propagation, debt, and pending decisions visible instead of auto-resolving them.",
+      "owner": "maintainer"
+    },
+    {
+      "risk": "Automatic freshness covers permitted docs/examples mtimes but not src, content hashes, clock skew, or arbitrary project revisions.",
+      "severity": "major",
+      "mitigation": "Keep the bounded source-family claim explicit and design source-code/hash or revision markers only through a separately versioned extension.",
+      "owner": "maintainer"
+    },
+    {
+      "risk": "Generated slug normalization remains many-to-one even though overwrite is now refused.",
+      "severity": "minor",
+      "mitigation": "Treat generated_artifact_exists as a safe stop and define a collision-free task-to-path identity contract before broader generation use.",
+      "owner": "maintainer"
+    },
+    {
+      "risk": "continuity-manifest/v0 has no task.id, so bundle-manifest pairing can correlate only by exact task summary.",
+      "severity": "major",
+      "mitigation": "Require exact bundle id plus summary and exact manifest summary in v0; add shared task identity only in a versioned schema migration.",
+      "owner": "maintainer"
+    },
+    {
+      "risk": "Task-local activation and generation relevance is a fixed ref/term heuristic, not a general semantic relevance solver.",
+      "severity": "minor",
+      "mitigation": "Retain positive, negative, and missing-ref mutation challenges and review the fixed relevance vocabulary when task surfaces change.",
+      "owner": "maintainer"
+    },
+    {
+      "risk": "The checkout is not currently a Git repository, so git diff evidence is unavailable.",
+      "severity": "info",
+      "mitigation": "Use file paths and command outputs as evidence in this checkout; create a Git repository separately if diff history becomes required.",
+      "owner": "maintainer"
+    },
+    {
+      "risk": "The repo-local plugin MCP config embeds /absolute/path/to/continuity-concentrator and must be updated if the repository moves.",
+      "severity": "minor",
+      "mitigation": "Validate plugins/continuity-concentrator/.mcp.json against pyproject.toml after moving the checkout.",
+      "owner": "maintainer"
+    },
+    {
+      "risk": "Reference resolution is accepted only from the source checkout; the wheel omits repository schemas and examples.",
+      "severity": "major",
+      "mitigation": "Do not claim installed-wheel support until package-data ownership and installed-artifact tests are designed and pass.",
+      "owner": "maintainer"
+    }
+  ],
+  "human_review_points": [
+    {
+      "question": "Should the repo-local prototype be accepted, revised, or deferred?",
+      "why_it_matters": "The current artifacts are prepared for review, but acceptance remains a human decision.",
+      "options": [
+        "accept",
+        "request_revision",
+        "defer"
+      ]
+    },
+    {
+      "question": "Which activation path should be selected before changing Codex runtime state?",
+      "why_it_matters": "Plugin installation or global MCP registration changes runtime state and must not happen silently.",
+      "options": [
+        "repo_local_only",
+        "install_plugin",
+        "global_mcp_only",
+        "defer"
+      ]
+    },
+    {
+      "question": "Should the next implementation slice stay repo-local or add broader source discovery?",
+      "why_it_matters": "Broad source adapters increase scope and should wait until the local continuity contract is accepted.",
+      "options": [
+        "stay_repo_local",
+        "design_next_source_adapter",
+        "defer"
+      ]
+    }
+  ],
+  "final_human_decision": {
+    "status": "pending",
+    "decided_by": "",
+    "decided_at": "",
+    "rationale": ""
+  }
+}

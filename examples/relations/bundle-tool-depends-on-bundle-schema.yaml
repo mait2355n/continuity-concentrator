@@ -1,0 +1,15 @@
+schema_version: continuity-relation/v0
+id: rel.bundle-tool-depends-on-bundle-schema
+kind: relation
+type: depends_on
+status: confirmed
+source: unit.continuity-bundle-tool
+target: schema.continuity-bundle-v0
+reason: The tool response points to bundle artifacts whose shape is pinned by schema.
+effect: A schema change may require tool contract, fixture, and example updates.
+evidence_refs:
+  - docs/schemas/continuity-bundle-v0.schema.json
+freshness:
+  last_checked: "2026-06-25T00:00:00+09:00"
+  stale_when:
+    - docs/schemas/continuity-bundle-v0.schema.json changes.

@@ -1,0 +1,217 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://continuity-concentrator.local/schemas/activation-decision-record-v0.schema.json",
+  "title": "ActivationDecisionRecordV0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "decision_id",
+    "decision_owner",
+    "selected_path",
+    "decision_status",
+    "basis",
+    "commands_to_run",
+    "commands_executed",
+    "post_activation_checks",
+    "rollback",
+    "residual_risk",
+    "record_surface",
+    "evidence",
+    "pending_decision",
+    "error"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "activation-decision-record/v0"
+    },
+    "decision_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "decision_owner": {
+      "type": "string",
+      "minLength": 1
+    },
+    "selected_path": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "repo_local_only",
+            "install_plugin",
+            "global_mcp_only",
+            "defer"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "decision_status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "accepted",
+        "deferred",
+        "rejected",
+        "executed",
+        "rolled_back"
+      ]
+    },
+    "basis": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "commands_to_run": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "commands_executed": {
+      "type": "boolean"
+    },
+    "post_activation_checks": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "rollback": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "residual_risk": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "record_surface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "context",
+        "current_state",
+        "action",
+        "detail_refs"
+      ],
+      "properties": {
+        "context": {
+          "type": "string",
+          "minLength": 1
+        },
+        "current_state": {
+          "type": "string",
+          "minLength": 1
+        },
+        "action": {
+          "type": "string",
+          "minLength": 1
+        },
+        "detail_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "evidence_source",
+          "acquired_at",
+          "evidence_kind",
+          "summary",
+          "inference_status"
+        ],
+        "properties": {
+          "evidence_source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "acquired_at": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidence_kind": {
+            "type": "string",
+            "enum": [
+              "file",
+              "test",
+              "plugin_validator",
+              "codex_cli",
+              "semantic_guard_audit",
+              "human_decision"
+            ]
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1
+          },
+          "inference_status": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "inferred",
+              "pending_human_decision",
+              "stale"
+            ]
+          }
+        }
+      }
+    },
+    "pending_decision": {
+      "type": "boolean"
+    },
+    "error": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "code",
+            "message",
+            "details",
+            "hint"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "minLength": 1
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1
+            },
+            "details": {},
+            "hint": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      ]
+    }
+  }
+}

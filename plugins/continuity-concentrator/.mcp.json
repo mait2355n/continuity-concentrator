@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "continuity-concentrator": {
+      "command": "continuity-concentrator-mcp",
+      "args": [
+        "--user-store"
+      ]
+    }
+  }
+}

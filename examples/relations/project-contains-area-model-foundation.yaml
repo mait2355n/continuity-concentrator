@@ -1,0 +1,15 @@
+schema_version: continuity-relation/v0
+id: rel.project-contains-area-model-foundation
+kind: relation
+type: contains
+status: confirmed
+source: project.continuity-concentrator
+target: area.model-foundation
+reason: The model foundation area is the first prototype slice under the project.
+effect: Project recovery should offer model-foundation as the first detailed area.
+evidence_refs:
+  - docs/prototype-brief-2026-06-25.md
+freshness:
+  last_checked: "2026-06-25T00:00:00+09:00"
+  stale_when:
+    - Project child areas are reorganized.

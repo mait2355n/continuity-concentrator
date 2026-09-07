@@ -1,0 +1,44 @@
+schema_version: continuity-node/v0
+id: unit.continuity-bundle-tool
+kind: unit
+status: active
+scope: continuity-concentrator/mcp
+summary: MCP selector that returns task-scoped Continuity Bundle refs and has an explicit provisional-write mode.
+context: >
+  The tool validates repo-local requests, rejects unknown target refs, and
+  returns a task-scoped refs-only bundle response using deterministic repo-local selection.
+current_state: >
+  `src/continuity_concentrator/mcp_server.py` exposes `continuity_bundle`.
+  `src/continuity_concentrator/bundle.py` holds the response logic. Tests cover
+  valid, invalid, exact target resolution, source-scope authority, constraint,
+  cycle, source-load, explicit generated-artifact, wrapper, local stdio smoke,
+  and project-path stdio paths. `existing_only` is non-writing;
+  `generate_missing` writes provisional artifacts. A repo-local plugin package
+  draft exists under `plugins/continuity-concentrator/`.
+action: Complete the Phase A integrity revisions before revisiting runtime activation.
+parent: area.model-foundation
+children: []
+relation_refs:
+  - rel.area-contains-unit-bundle-tool
+  - rel.bundle-tool-produces-bundle
+  - rel.bundle-tool-depends-on-bundle-schema
+  - rel.bundle-tool-stale-propagates-to-manifest
+detail_refs:
+  - docs/activation-decision.md
+  - docs/mcp-deployment.md
+  - docs/plugin-package.md
+  - examples/bundles/add-continuity-bundle-tool.bundle.yaml
+  - examples/manifests/add-continuity-bundle-tool.manifest.yaml
+evidence_refs:
+  - docs/prototype-brief-2026-06-25.md
+  - docs/plugin-package.md
+  - docs/overall-assessment-2026-07-11.md
+debt_refs:
+  - debt.registration-and-skill-deployment
+freshness:
+  last_checked: "2026-07-12T14:47:08+09:00"
+  stale_when:
+    - docs/schemas/continuity-bundle-request-v0.schema.json changes.
+    - docs/schemas/continuity-bundle-response-v0.schema.json changes.
+    - src/continuity_concentrator/bundle.py changes.
+    - src/continuity_concentrator/mcp_server.py changes.

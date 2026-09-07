@@ -1,0 +1,228 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "continuity-source-changes-v1.schema.json",
+  "title": "Explicit stored to current evidence differences",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "continuity-source-changes/v1"
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "label": {
+            "type": "string"
+          },
+          "source_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "unobserved_evidence_count": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "ref",
+          "revision",
+          "label",
+          "source_ids",
+          "unobserved_evidence_count"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "pattern": "^e[1-9][0-9]*$"
+          },
+          "path": {
+            "type": "string"
+          },
+          "expected_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "current_sha256": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "enum": [
+              "current",
+              "changed",
+              "missing",
+              "unreadable"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "checked_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "owners": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "ref": {
+                  "type": "string"
+                },
+                "evidence_index": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "ref",
+                "evidence_index"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          },
+          "diff": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "format": {
+                    "const": "unified"
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "format",
+                  "text"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "required": [
+          "source_id",
+          "path",
+          "expected_sha256",
+          "current_sha256",
+          "status",
+          "reason",
+          "checked_at",
+          "owners",
+          "diff"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "changed"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "diff": {
+                  "type": "object"
+                },
+                "current_sha256": {
+                  "type": "string"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "diff": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "enum": [
+                    "missing",
+                    "unreadable"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "current_sha256": {
+                  "type": "null"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "current_sha256": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "maxItems": 200
+    },
+    "missing_paths": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "missing": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "truth_boundary": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "schema_version",
+    "records",
+    "sources",
+    "missing_paths",
+    "missing",
+    "truth_boundary"
+  ],
+  "additionalProperties": false
+}

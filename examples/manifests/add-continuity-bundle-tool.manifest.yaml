@@ -1,0 +1,62 @@
+schema_version: continuity-manifest/v0
+task: Add a first MCP tool that returns a Continuity Bundle for a requested task.
+context:
+  current_state: >
+    The workspace has conceptual docs, schemas, example continuity artifacts,
+    a deterministic `continuity_bundle` selector, project-local MCP deployment,
+    and a repo-local CLI. `existing_only` is non-writing and
+    `generate_missing` is a provisional-write mode. A repo-local plugin package
+    draft exists. Existing task pairs now stop when permitted repo-local
+    dependencies are newer than the bundle marker, and read-elision escalation
+    is task-local. Global MCP registration, global plugin or skill deployment,
+    and external adapters do not exist yet.
+  action: >
+    Refresh acceptance evidence for freshness and task-local escalation before
+    revisiting runtime activation.
+  detail_refs:
+    - README.md
+    - docs/boundary.md
+    - docs/fragment-model.md
+    - docs/activation-decision.md
+    - docs/coherence-policy.md
+    - docs/mcp-deployment.md
+    - docs/plugin-package.md
+    - docs/read-elision.md
+    - docs/generated-artifact-lifecycle.md
+    - docs/overall-assessment-2026-07-11.md
+    - examples/bundles/add-continuity-bundle-tool.bundle.yaml
+consulted:
+  - design.continuity-boundary
+  - decision.repo-local-v0
+  - decision.generated-artifact-lifecycle-v0
+  - decision.repo-local-plugin-package-v0
+  - decision.activation-path-pending-v0
+  - docs.fragment-model
+  - view.schema-plus-inspection
+nodes:
+  - project.continuity-concentrator
+  - area.model-foundation
+  - unit.continuity-bundle-tool
+relations:
+  - rel.project-contains-area-model-foundation
+  - rel.area-contains-unit-bundle-tool
+  - rel.bundle-tool-produces-bundle
+  - rel.bundle-tool-depends-on-bundle-schema
+  - rel.bundle-tool-stale-propagates-to-manifest
+views:
+  - view.schema-plus-inspection
+missing:
+  - id: deployment.registration-policy
+    reason: The MCP server has project-local stdio smoke coverage and a repo-local plugin package draft, but no global registration or plugin installation has been chosen.
+    impact: Other Codex sessions can run the repo-local server from this workspace and inspect the package draft, but cannot assume global availability.
+inferred:
+  - claim: Generated artifacts should remain outside source examples until reviewed.
+    basis: Current `generate_missing` mode writes under `var/generated/continuity/` and tests prove source examples are not mutated.
+    status: inferred
+stale_candidates:
+  - id: decision.repo-local-v0
+    reason: This decision should be revisited once deterministic selection needs more source families.
+  - id: rel.bundle-tool-produces-bundle
+    reason: This relation should be reviewed if the tool starts writing generated bundle artifacts.
+debt:
+  - Select runtime activation path.

@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "continuity-record-v1.schema.json",
+  "title": "Normalized Continuity Record v1",
+  "description": "Canonical normalized input and stored output. Register adds revision and timestamps. Python validation additionally checks UTF-8 byte sizes and evidence hashes; declared status is not automatic human acceptance.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "entity_id", "project_id", "label", "kind", "status", "scope", "record_surface", "body", "contracts", "uncertainty", "tags", "required", "evidence", "relations", "origin", "author"],
+  "properties": {
+    "schema_version": {"const": "continuity-record/v1"},
+    "entity_id": {"$ref": "#/$defs/uuid"},
+    "project_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "label": {"type": "string", "minLength": 1, "maxLength": 500, "pattern": "\\S"},
+    "kind": {"enum": ["source", "specification", "decision", "evidence", "task", "debt", "note"]},
+    "status": {"enum": ["draft", "inferred", "confirmed", "open", "resolved", "superseded"]},
+    "scope": {"type": "string", "maxLength": 500},
+    "record_surface": {
+      "type": "object", "additionalProperties": false,
+      "required": ["context", "current_state", "action", "detail_refs"],
+      "properties": {
+        "context": {"$ref": "#/$defs/text"},
+        "current_state": {"$ref": "#/$defs/text"},
+        "action": {"$ref": "#/$defs/text"},
+        "detail_refs": {"$ref": "#/$defs/strings"}
+      }
+    },
+    "body": {"type": "string", "maxLength": 1048576, "description": "Additionally limited to 1048576 UTF-8 bytes by runtime validation."},
+    "contracts": {"$ref": "#/$defs/strings"},
+    "uncertainty": {
+      "type": "array", "maxItems": 200,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["kind", "claim"],
+        "properties": {
+          "kind": {"enum": ["missing", "inferred", "conflicting", "unverified"]},
+          "claim": {"$ref": "#/$defs/text"}
+        }
+      }
+    },
+    "tags": {"type": "array", "maxItems": 200, "items": {"type": "string", "maxLength": 16000}},
+    "required": {"type": "boolean"},
+    "evidence": {"type": "array", "maxItems": 100, "items": {"$ref": "#/$defs/snapshot"}},
+    "relations": {
+      "type": "array", "maxItems": 200,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["type", "ref"],
+        "properties": {
+          "type": {"enum": ["depends_on", "conflicts_with", "supersedes", "derived_from", "candidate_ref"]},
+          "ref": {"$ref": "#/$defs/uuid"},
+          "revision": {"type": ["integer", "null"], "minimum": 1, "maximum": 9223372036854775807, "default": null, "description": "Declared observed target revision. Register preserves it without resolving the target."}
+        }
+      }
+    },
+    "origin": {
+      "oneOf": [
+        {"type": "null"},
+        {"type": "object", "additionalProperties": false, "required": ["kind", "path"],
+          "properties": {"kind": {"const": "file"}, "path": {"$ref": "#/$defs/path"}}}
+      ]
+    },
+    "author": {"$ref": "#/$defs/text"},
+    "revision": {"type": "integer", "minimum": 1, "maximum": 9223372036854775807},
+    "created_at": {"$ref": "#/$defs/timestamp"},
+    "updated_at": {"$ref": "#/$defs/timestamp"}
+  },
+  "dependentRequired": {
+    "revision": ["created_at", "updated_at"],
+    "created_at": ["revision", "updated_at"],
+    "updated_at": ["revision", "created_at"]
+  },
+  "$defs": {
+    "uuid": {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+    "text": {"type": "string", "minLength": 1, "maxLength": 16000, "pattern": "\\S"},
+    "strings": {"type": "array", "maxItems": 200, "items": {"$ref": "#/$defs/text"}},
+    "path": {"allOf": [{"$ref": "#/$defs/text"}, {"not": {"pattern": "^/|\\\\|\\u0000|(?:^|/)\\.{1,2}(?:/|$)|//|/$"}}]},
+    "timestamp": {"type": "string", "maxLength": 100, "format": "date-time", "pattern": "(?:Z|[+-][0-9]{2}:[0-9]{2})$"},
+    "snapshot": {
+      "type": "object", "additionalProperties": false,
+      "required": ["path", "sha256", "size_bytes", "observed_at", "text"],
+      "properties": {
+        "path": {"$ref": "#/$defs/path"},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$", "description": "Runtime verifies digest against stored UTF-8 text bytes."},
+        "size_bytes": {"type": "integer", "minimum": 0, "maximum": 1048576},
+        "observed_at": {"$ref": "#/$defs/timestamp"},
+        "text": {"type": "string", "maxLength": 1048576, "description": "Original source bytes decoded as strict UTF-8; runtime also checks byte size."}
+      }
+    }
+  }
+}

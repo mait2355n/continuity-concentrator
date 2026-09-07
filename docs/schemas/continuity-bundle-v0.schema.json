@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "continuity-bundle-v0.schema.json",
+  "title": "Continuity Bundle v0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "task", "generated_at", "sources", "node_refs", "relation_refs", "view_refs", "concentrated_context", "read_elision", "constraints", "missing", "inferred", "stale_candidates", "handoff"],
+  "properties": {
+    "schema_version": { "const": "continuity-bundle/v0" },
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "summary"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "summary": { "type": "string", "minLength": 1 }
+      }
+    },
+    "generated_at": { "type": "string", "minLength": 1 },
+    "sources": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["consulted"],
+      "properties": {
+        "consulted": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "ref", "status", "reason"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "ref": { "type": "string", "minLength": 1 },
+              "status": { "$ref": "#/$defs/status" },
+              "reason": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    },
+    "node_refs": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "relation_refs": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "view_refs": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "concentrated_context": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "read_elision": { "$ref": "#/$defs/read_elision" },
+    "constraints": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "missing": { "$ref": "#/$defs/open_item_list" },
+    "inferred": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["claim", "basis", "status"],
+        "properties": {
+          "claim": { "type": "string", "minLength": 1 },
+          "basis": { "type": "string", "minLength": 1 },
+          "status": { "$ref": "#/$defs/status" }
+        }
+      }
+    },
+    "stale_candidates": { "$ref": "#/$defs/open_item_list" },
+    "handoff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["next_action", "detail_refs"],
+      "properties": {
+        "next_action": { "type": "string", "minLength": 1 },
+        "detail_refs": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      }
+    }
+  },
+  "$defs": {
+    "status": {
+      "type": "string",
+      "enum": ["draft", "inferred", "confirmed", "stale", "superseded", "active", "open", "pending"]
+    },
+    "read_elision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "summary",
+        "safe_without_detail_read",
+        "must_read_detail_when",
+        "active_escalation_refs",
+        "basis_refs"
+      ],
+      "properties": {
+        "status": { "type": "string", "enum": ["supported", "partial", "not_supported"] },
+        "summary": { "type": "string", "minLength": 1 },
+        "safe_without_detail_read": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "must_read_detail_when": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "active_escalation_refs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["ref", "reason"],
+            "properties": {
+              "ref": { "type": "string", "minLength": 1 },
+              "reason": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "basis_refs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "open_item_list": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "reason", "impact"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "reason": { "type": "string", "minLength": 1 },
+          "impact": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

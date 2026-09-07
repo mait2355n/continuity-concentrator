@@ -1,0 +1,271 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "continuity-bundle/v1",
+  "title": "Bounded recovery bundle data",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "project_id",
+    "task",
+    "generated_at",
+    "selection_method",
+    "records",
+    "manifest",
+    "concentrated_context",
+    "read_elision",
+    "budget"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "continuity-bundle/v1"
+    },
+    "project_id": {
+      "type": "string"
+    },
+    "task": {
+      "type": "string"
+    },
+    "generated_at": {
+      "type": "string"
+    },
+    "selection_method": {
+      "type": "string"
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "entity_id",
+          "handle",
+          "label",
+          "kind",
+          "status",
+          "revision",
+          "scope",
+          "record_surface",
+          "contracts",
+          "uncertainty",
+          "author",
+          "evidence",
+          "freshness",
+          "relations",
+          "required",
+          "selection_reason"
+        ],
+        "properties": {
+          "entity_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "handle": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "author": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "record_surface": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "context",
+              "current_state",
+              "action",
+              "detail_refs"
+            ],
+            "properties": {
+              "context": {
+                "type": "string",
+                "minLength": 1
+              },
+              "current_state": {
+                "type": "string",
+                "minLength": 1
+              },
+              "action": {
+                "type": "string",
+                "minLength": 1
+              },
+              "detail_refs": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "contracts": {
+            "type": "array"
+          },
+          "uncertainty": {
+            "type": "array"
+          },
+          "evidence": {
+            "type": "array"
+          },
+          "relations": {
+            "type": "array"
+          },
+          "selection_reason": {
+            "type": "array"
+          },
+          "freshness": {
+            "type": "object",
+            "required": [
+              "status",
+              "evidence",
+              "dependency_stale",
+              "dependency_changes"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "current",
+                  "stale",
+                  "unverified"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "consulted",
+        "omitted",
+        "missing",
+        "inferred",
+        "unresolved",
+        "stale_candidates",
+        "conflicts",
+        "debt",
+        "relations",
+        "substitutions"
+      ],
+      "properties": {
+        "consulted": {
+          "type": "array"
+        },
+        "omitted": {
+          "type": "array"
+        },
+        "missing": {
+          "type": "array"
+        },
+        "inferred": {
+          "type": "array"
+        },
+        "unresolved": {
+          "type": "array"
+        },
+        "stale_candidates": {
+          "type": "array"
+        },
+        "conflicts": {
+          "type": "array"
+        },
+        "debt": {
+          "type": "array"
+        },
+        "relations": {
+          "type": "array"
+        },
+        "substitutions": {
+          "type": "array"
+        }
+      }
+    },
+    "concentrated_context": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "handle",
+          "label",
+          "content_ref"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "handle": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "content_ref": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "read_elision": {
+      "type": "object",
+      "required": [
+        "status",
+        "safe_without_detail_read",
+        "must_read_detail_when",
+        "active_reasons",
+        "truth_boundary"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "supported",
+            "partial",
+            "not_supported"
+          ]
+        },
+        "active_reasons": {
+          "type": "array"
+        }
+      }
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unit",
+        "limit_bytes",
+        "used_bytes"
+      ],
+      "properties": {
+        "unit": {
+          "const": "canonical JSON UTF-8 bytes"
+        },
+        "limit_bytes": {
+          "type": "integer",
+          "minimum": 512,
+          "maximum": 4194304
+        },
+        "used_bytes": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+schema_version: continuity-relation/v0
+id: rel.bundle-tool-produces-bundle
+kind: relation
+type: produces
+status: confirmed
+source: unit.continuity-bundle-tool
+target: artifact.continuity-bundle
+reason: The MCP tool returns a refs-only response pointing to a task-scoped Continuity Bundle.
+effect: Bundle and response schema changes may require MCP tool and fixture updates.
+evidence_refs:
+  - examples/bundles/add-continuity-bundle-tool.bundle.yaml
+freshness:
+  last_checked: "2026-06-25T00:00:00+09:00"
+  stale_when:
+    - The MCP tool is renamed or its output contract changes.

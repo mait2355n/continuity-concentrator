@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "continuity-folio-generation-result-v0.schema.json",
+  "title": "Continuity Folio Generation Result v0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "ok",
+    "schema_version",
+    "atlas_ref",
+    "folio_refs",
+    "written",
+    "target_count"
+  ],
+  "properties": {
+    "ok": { "const": true },
+    "schema_version": { "const": "continuity-folio-generation-result/v0" },
+    "atlas_ref": { "type": "string", "minLength": 1 },
+    "folio_refs": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "written": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "target_count": { "type": "integer", "minimum": 0 }
+  }
+}

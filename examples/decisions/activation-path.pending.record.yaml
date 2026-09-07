@@ -1,0 +1,50 @@
+schema_version: activation-decision-record/v0
+decision_id: activation-decision.runtime-path.pending-v0
+decision_owner: human
+selected_path: null
+decision_status: pending
+basis:
+  - docs/activation-decision.md
+  - docs/prototype-acceptance.md
+  - examples/acceptance/prototype.acceptance-review-bundle.json
+  - examples/fragments/decision.activation-path-pending-v0.yaml
+commands_to_run: []
+commands_executed: false
+post_activation_checks:
+  - codex plugin list
+  - codex mcp list --json
+  - uv run --python 3.13 --extra test python -m unittest discover -s tests -v
+rollback:
+  - No rollback command is selected until an activation path is selected.
+residual_risk:
+  - Runtime activation is not available outside this checkout until a path is selected and executed.
+  - Command evidence can stale before activation.
+  - Plugin installation and global MCP registration change Codex runtime state.
+record_surface:
+  context: Runtime activation path for the Continuity Concentrator prototype.
+  current_state: No activation path is selected; no runtime-changing command has been executed.
+  action: Human selects repo_local_only, install_plugin, global_mcp_only, or defer in docs/activation-decision.md.
+  detail_refs:
+    - docs/activation-decision.md
+    - docs/prototype-acceptance.md
+    - docs/plugin-package.md
+    - docs/mcp-deployment.md
+    - examples/acceptance/prototype.acceptance-review-bundle.json
+evidence:
+  - evidence_source: docs/activation-decision.md
+    acquired_at: "2026-06-25T10:27:42+09:00"
+    evidence_kind: file
+    summary: Activation options and stop conditions are documented.
+    inference_status: confirmed
+  - evidence_source: examples/fragments/decision.activation-path-pending-v0.yaml
+    acquired_at: "2026-06-25T10:27:42+09:00"
+    evidence_kind: file
+    summary: Existing continuity fragment records the activation path as pending.
+    inference_status: confirmed
+  - evidence_source: human activation path decision
+    acquired_at: "2026-06-25T10:27:42+09:00"
+    evidence_kind: human_decision
+    summary: Human has not selected an activation path.
+    inference_status: pending_human_decision
+pending_decision: true
+error: null

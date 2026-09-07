@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "continuity-folio-batch-v0.schema.json",
+  "title": "Continuity Folio Batch v0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "title",
+    "generated_at",
+    "atlas",
+    "defaults",
+    "targets"
+  ],
+  "properties": {
+    "schema_version": { "const": "continuity-folio-batch/v0" },
+    "id": { "type": "string", "minLength": 1 },
+    "title": { "type": "string", "minLength": 1 },
+    "generated_at": { "type": "string", "minLength": 1 },
+    "atlas": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "purpose", "scope", "record_surface"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "title": { "type": "string", "minLength": 1 },
+        "purpose": { "type": "string", "minLength": 1 },
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "ref", "summary"],
+          "properties": {
+            "kind": { "type": "string", "enum": ["project", "repository", "system", "workspace", "work_area", "artifact_set"] },
+            "ref": { "type": "string", "minLength": 1 },
+            "summary": { "type": "string", "minLength": 1 }
+          }
+        },
+        "record_surface": { "$ref": "#/$defs/record_surface" }
+      }
+    },
+    "defaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "freshness"],
+      "properties": {
+        "status": { "$ref": "#/$defs/status" },
+        "freshness": { "$ref": "#/$defs/freshness" }
+      }
+    },
+    "targets": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "target",
+          "record_surface",
+          "attachments"
+        ],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "slug": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$" },
+          "title": { "type": "string", "minLength": 1 },
+          "target": { "$ref": "#/$defs/target" },
+          "status": { "$ref": "#/$defs/status" },
+          "record_surface": { "$ref": "#/$defs/record_surface" },
+          "attachments": {
+            "type": "array",
+            "items": { "$ref": "#/$defs/attachment" }
+          },
+          "freshness": { "$ref": "#/$defs/freshness" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "status": {
+      "type": "string",
+      "enum": ["draft", "active", "stale", "superseded", "pending_review"]
+    },
+    "record_surface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["context", "current_state", "action", "detail_refs"],
+      "properties": {
+        "context": { "type": "string", "minLength": 1 },
+        "current_state": { "type": "string", "minLength": 1 },
+        "action": { "type": "string", "minLength": 1 },
+        "detail_refs": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "ref", "name"],
+      "properties": {
+        "kind": { "type": "string", "enum": ["project", "repository", "system", "component", "artifact", "decision", "document", "work_area"] },
+        "ref": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 }
+      }
+    },
+    "attachment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "ref", "summary"],
+      "properties": {
+        "kind": { "type": "string", "enum": ["doc", "source", "test", "schema", "command", "decision", "debt", "note", "artifact"] },
+        "ref": { "type": "string", "minLength": 1 },
+        "summary": { "type": "string", "minLength": 1 }
+      }
+    },
+    "freshness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["last_checked", "stale_when"],
+      "properties": {
+        "last_checked": { "type": ["string", "null"] },
+        "stale_when": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,30 @@
+schema_version: continuity-node/v0
+id: area.model-foundation
+kind: area
+status: active
+scope: continuity-concentrator/model
+summary: Artifact model for recovery hierarchy, information-bearing relations, and task-time views.
+context: >
+  This area defines the schema-level shape that lets the MCP prototype return
+  reliable refs-only continuity bundles.
+current_state: >
+  Fragment, node, relation, view, bundle, manifest, debt, request, and response
+  schemas exist and are covered by schema and reference-integrity tests.
+action: Keep schema and reference integrity while deployment policy is decided.
+parent: project.continuity-concentrator
+children:
+  - unit.continuity-bundle-tool
+relation_refs:
+  - rel.project-contains-area-model-foundation
+  - rel.area-contains-unit-bundle-tool
+detail_refs:
+  - docs/fragment-model.md
+  - docs/example-artifacts.md
+evidence_refs:
+  - docs/prototype-brief-2026-06-25.md
+debt_refs: []
+freshness:
+  last_checked: "2026-06-25T00:00:00+09:00"
+  stale_when:
+    - docs/fragment-model.md changes the artifact model.
+    - docs/schemas change the required artifact fields.

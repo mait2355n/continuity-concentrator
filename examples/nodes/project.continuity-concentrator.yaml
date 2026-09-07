@@ -1,0 +1,41 @@
+schema_version: continuity-node/v0
+id: project.continuity-concentrator
+kind: project
+status: active
+scope: continuity-concentrator
+summary: Continuity layer for concentrating long-running work context into recoverable artifacts.
+context: >
+  Continuity Concentrator exists to let coding agents recover specifications,
+  decisions, evidence, unresolved points, stale assumptions, and current state
+  without rereading all project material or pretending missing context is known.
+current_state: >
+  The workspace has boundary docs, artifact schemas, examples, a deterministic
+  `continuity_bundle` selector, project-local MCP deployment, and a repo-local
+  CLI for naming and explicit Folio Batch generation. `existing_only` is
+  non-writing; `generate_missing` writes provisional task artifacts. Global MCP
+  registration, installed plugin, and external adapters do not exist yet.
+action: Complete the Phase A integrity revisions before revisiting runtime activation.
+parent: null
+children:
+  - area.model-foundation
+relation_refs:
+  - rel.project-contains-area-model-foundation
+detail_refs:
+  - README.md
+  - docs/activation-decision.md
+  - docs/mcp-deployment.md
+  - docs/plugin-package.md
+  - docs/prototype-brief-2026-06-25.md
+evidence_refs:
+  - README.md
+  - docs/overall-assessment-2026-07-11.md
+  - tests/test_continuity_bundle_tool.py
+debt_refs:
+  - debt.registration-and-skill-deployment
+freshness:
+  last_checked: "2026-07-12T14:47:08+09:00"
+  stale_when:
+    - README.md changes the system purpose or boundary.
+    - docs/prototype-brief-2026-06-25.md changes the first prototype scope.
+    - docs/plugin-package.md changes the install boundary.
+    - src/continuity_concentrator/bundle.py changes target, scope, constraint, or write behavior.

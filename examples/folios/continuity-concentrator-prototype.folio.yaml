@@ -1,0 +1,61 @@
+schema_version: continuity-folio/v0
+id: folio.continuity-concentrator.prototype
+title: Continuity Concentrator Prototype Folio
+status: draft
+generated_at: "2026-06-29T00:00:00+09:00"
+atlas_ref: atlas.continuity-concentrator.prototype
+target:
+  kind: repository
+  ref: /absolute/path/to/continuity-concentrator
+  name: continuity-concentrator
+record_surface:
+  context: >
+    This folio is attached to the repo-local Continuity Concentrator prototype.
+  current_state: >
+    The prototype can return continuity_bundle responses, validate continuity
+    examples, expose read-elision escalation refs, and generate atlas plus
+    folio YAML from an explicit batch input.
+  action: >
+    Use this folio before ordinary local planning or documentation work; open
+    detail refs before changing schemas, source behavior, deployment,
+    activation, plugin packaging, or generated artifact promotion.
+  detail_refs:
+    - README.md
+    - docs/atlas-and-folios.md
+    - docs/daily-development-use.md
+    - docs/bulk-documentation.md
+    - docs/read-elision.md
+    - docs/coherence-policy.md
+    - docs/activation-decision.md
+attachments:
+  - kind: doc
+    ref: README.md
+    summary: Repository overview and current core terms.
+  - kind: doc
+    ref: docs/atlas-and-folios.md
+    summary: Naming contract for Atlas, Folio, and Folio Batch.
+  - kind: doc
+    ref: docs/daily-development-use.md
+    summary: Repo-local daily CLI use and stop conditions.
+  - kind: doc
+    ref: docs/bulk-documentation.md
+    summary: Bulk folio generation contract.
+  - kind: source
+    ref: src/continuity_concentrator/bundle.py
+    summary: Deterministic continuity_bundle response logic.
+  - kind: source
+    ref: src/continuity_concentrator/cli.py
+    summary: Repo-local names and create-folios CLI.
+  - kind: test
+    ref: tests/test_folio_batch_cli.py
+    summary: CLI generation and schema validation tests.
+freshness:
+  last_checked: "2026-06-29T00:00:00+09:00"
+  stale_when:
+    - CLI command surface changes.
+    - Schema versions for atlas, folio, or folio batch change.
+    - Runtime activation path is selected.
+generation:
+  mode: batch
+  source_batch_ref: examples/folio-batches/continuity-concentrator.batch.yaml
+  review_status: provisional

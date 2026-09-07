@@ -1,0 +1,16 @@
+schema_version: continuity-relation/v0
+id: rel.bundle-tool-stale-propagates-to-manifest
+kind: relation
+type: stale_propagates_to
+status: confirmed
+source: unit.continuity-bundle-tool
+target: artifact.continuity-manifest
+reason: If the bundle output shape changes, the task manifest should be reviewed for consulted and missing fields.
+effect: Bundle schema changes should mark manifest examples as stale candidates.
+evidence_refs:
+  - examples/manifests/add-continuity-bundle-tool.manifest.yaml
+freshness:
+  last_checked: "2026-06-25T00:00:00+09:00"
+  stale_when:
+    - docs/schemas/continuity-bundle-v0.schema.json changes.
+    - docs/schemas/continuity-manifest-v0.schema.json changes.

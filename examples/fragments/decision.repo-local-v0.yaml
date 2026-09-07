@@ -1,0 +1,36 @@
+schema_version: continuity-fragment/v0
+id: decision.repo-local-v0
+kind: decision
+status: draft
+subject:
+  name: Start with repository-local continuity material
+  scope: continuity-concentrator-v0
+summary: >
+  Version 0 should concentrate local project fragments, documentation, and
+  explicitly supplied target files before attempting global memory, browser,
+  mail, or screen-history retrieval.
+rationale:
+  - A narrow source boundary prevents the first version from becoming a generic memory dump.
+  - Repo-local material is easier to verify and safer to cite as evidence.
+  - Broader sources can be added later as named adapters with explicit authority.
+contracts:
+  - v0 input may include fragments, README, docs, AGENTS-like instructions, and explicitly named target files.
+  - v0 output must expose missing and inferred material instead of silently filling gaps.
+non_goals:
+  - No automatic Chronicle, Gmail, browser, or cross-repository search in v0.
+  - No priority decision or approval decision.
+evidence:
+  - type: file
+    ref: README.md
+  - type: file
+    ref: docs/fragment-model.md
+uncertainty:
+  - status: pending
+    claim: Exact source adapter list is not yet confirmed.
+freshness:
+  last_checked: null
+  stale_when:
+    - First MCP tool surface is implemented.
+    - A global source adapter is proposed.
+related:
+  - design.continuity-boundary

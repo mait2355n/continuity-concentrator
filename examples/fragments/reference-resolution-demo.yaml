@@ -1,0 +1,26 @@
+schema_version: continuity-fragment/v0
+id: 018f0d1a-7c1a-4b62-b7d3-1f61b90db5e2
+kind: design
+status: confirmed
+subject:
+  name: 参照解決器の例示実体
+  scope: continuity-concentrator/reference-resolution-v0
+summary: >
+  A schema-valid UUID entity used to verify compact label-right-UUID parsing,
+  short current-index handles, and bounded reference projection.
+rationale:
+  - The earlier example corpus used semantic string ids but no UUID identity.
+  - A real UUID-shaped canonical source is required to exercise the intended public path.
+contracts:
+  - The UUID remains the authoritative identity; the Japanese label is only a display hint.
+  - A short handle returned by the resolver is non-durable and scoped to the current source record.
+non_goals:
+  - This example does not make UUIDs mandatory for all continuity artifacts.
+  - This example does not authorize label-only identity resolution.
+evidence:
+  - type: doc
+    ref: docs/reference-resolution.md
+freshness:
+  last_checked: "2026-08-25T00:00:00+09:00"
+  stale_when:
+    - The reference-resolution request, response, corpus, or handle profile changes.

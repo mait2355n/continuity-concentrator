@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "continuity-code-note-v1.schema.json",
+  "title": "Code companion YAML front matter",
+  "description": "Validates decoded front matter. Runtime also rejects duplicate YAML keys, validates seven Markdown sections, source basename binding, UTF-8 bounds and source hashes. Declared status does not establish meaning or human acceptance.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "entity_id",
+    "source",
+    "source_sha256",
+    "status"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "continuity-code-note/v1"
+    },
+    "entity_id": {
+      "type": "string",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^/\\\\\\u0000]+$"
+    },
+    "source_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "inferred",
+        "confirmed",
+        "open",
+        "resolved",
+        "superseded"
+      ]
+    },
+    "relations": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "ref",
+          "revision"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "depends_on",
+              "conflicts_with",
+              "supersedes",
+              "derived_from",
+              "candidate_ref"
+            ]
+          },
+          "ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "revision": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 9223372036854775807
+          }
+        }
+      }
+    }
+  }
+}

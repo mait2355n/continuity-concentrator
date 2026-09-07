@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "continuity-node-v0.schema.json",
+  "title": "Continuity Node v0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "kind",
+    "status",
+    "scope",
+    "summary",
+    "context",
+    "current_state",
+    "action",
+    "detail_refs"
+  ],
+  "properties": {
+    "schema_version": { "const": "continuity-node/v0" },
+    "id": { "type": "string", "minLength": 1 },
+    "kind": { "type": "string", "enum": ["project", "area", "unit", "fragment"] },
+    "status": { "$ref": "#/$defs/status" },
+    "scope": { "type": "string", "minLength": 1 },
+    "summary": { "type": "string", "minLength": 1 },
+    "context": { "type": "string", "minLength": 1 },
+    "current_state": { "type": "string", "minLength": 1 },
+    "action": { "type": "string", "minLength": 1 },
+    "parent": { "type": ["string", "null"] },
+    "children": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "relation_refs": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "detail_refs": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "evidence_refs": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "debt_refs": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "freshness": { "$ref": "#/$defs/freshness" }
+  },
+  "$defs": {
+    "status": {
+      "type": "string",
+      "enum": ["draft", "inferred", "confirmed", "stale", "superseded", "active", "open", "pending"]
+    },
+    "freshness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["last_checked", "stale_when"],
+      "properties": {
+        "last_checked": { "type": ["string", "null"] },
+        "stale_when": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      }
+    }
+  }
+}

@@ -1,0 +1,40 @@
+schema_version: continuity-fragment/v0
+id: decision.repo-local-plugin-package-v0
+kind: decision
+status: confirmed
+subject:
+  name: Repo-local plugin package draft
+  scope: continuity-concentrator/plugin
+summary: >
+  Continuity Concentrator has a repo-local Codex plugin package draft that
+  bundles the continuity skill and MCP server config, but it is not globally
+  installed or registered.
+rationale:
+  - A plugin package gives the skill and MCP server one inspectable integration unit.
+  - Global install and marketplace writes are durable runtime changes and must stay deliberate.
+contracts:
+  - Plugin source lives under `plugins/continuity-concentrator/`.
+  - Plugin MCP config points at the repo-local `uv --project` server entrypoint.
+  - The package draft must not be treated as proof that Codex has loaded the plugin.
+non_goals:
+  - No `codex plugin add` in v0.
+  - No marketplace write in v0.
+  - No hidden global MCP registration.
+evidence:
+  - type: doc
+    ref: docs/plugin-package.md
+  - type: manifest
+    ref: plugins/continuity-concentrator/.codex-plugin/plugin.json
+  - type: mcp_config
+    ref: plugins/continuity-concentrator/.mcp.json
+uncertainty:
+  - status: pending
+    claim: Final installation path is not decided.
+freshness:
+  last_checked: "2026-06-25T00:00:00+09:00"
+  stale_when:
+    - "`plugins/continuity-concentrator/.codex-plugin/plugin.json` changes."
+    - "`plugins/continuity-concentrator/.mcp.json` changes."
+    - Codex plugin packaging rules change.
+related:
+  - debt.registration-and-skill-deployment

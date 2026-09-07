@@ -1,0 +1,18 @@
+schema_version: continuity-reference-resolution-request/v0
+tool: resolve_references
+refs:
+  - 参照解決器の例示実体・018f0d1a-7c1a-4b62-b7d3-1f61b90db5e2
+source_scope:
+  mode: repo_local
+  include:
+    - fragments
+projection:
+  fields:
+    - handle
+    - label
+    - kind
+    - status
+  depth: 0
+  item_limit: 10
+constraints:
+  result_limit: 20

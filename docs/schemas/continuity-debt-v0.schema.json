@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "continuity-debt-v0.schema.json",
+  "title": "Continuity Debt v0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "task", "recorded_at", "items"],
+  "properties": {
+    "schema_version": { "const": "continuity-debt/v0" },
+    "task": { "type": "string", "minLength": 1 },
+    "recorded_at": { "type": "string", "minLength": 1 },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "summary", "impact", "next_action", "status"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "kind": { "type": "string", "minLength": 1 },
+          "summary": { "type": "string", "minLength": 1 },
+          "impact": { "type": "string", "minLength": 1 },
+          "next_action": { "type": "string", "minLength": 1 },
+          "status": { "type": "string", "enum": ["open", "closed", "stale"] }
+        }
+      }
+    }
+  }
+}

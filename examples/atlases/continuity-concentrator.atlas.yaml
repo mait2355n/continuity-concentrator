@@ -1,0 +1,29 @@
+schema_version: continuity-atlas/v0
+id: atlas.continuity-concentrator.prototype
+title: Continuity Concentrator Prototype Atlas
+status: draft
+generated_at: "2026-07-12T14:47:08+09:00"
+purpose: Provide a shallow recovery map for the current Continuity Concentrator prototype.
+scope:
+  kind: repository
+  ref: /absolute/path/to/continuity-concentrator
+  summary: Repo-local prototype for continuity artifacts, read-elision, and bulk folio generation.
+record_surface:
+  context: >
+    This atlas names the initial generated documentation set for the
+    Continuity Concentrator repository.
+  current_state: >
+    The repository has schema-backed continuity examples, a continuity_bundle
+    MCP selector with non-writing and provisional-write modes, and a repo-local
+    CLI surface for atlas and folio generation.
+  action: >
+    Use folios for shallow orientation; open detail refs before schema,
+    runtime activation, plugin, or source behavior changes.
+  detail_refs:
+    - docs/atlas-and-folios.md
+    - docs/daily-development-use.md
+    - docs/bulk-documentation.md
+    - docs/generated-artifact-lifecycle.md
+folio_refs:
+  - examples/folios/continuity-concentrator-prototype.folio.yaml
+source_batch_ref: examples/folio-batches/continuity-concentrator.batch.yaml

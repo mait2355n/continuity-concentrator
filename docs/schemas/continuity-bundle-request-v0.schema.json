@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "continuity-bundle-request-v0.schema.json",
+  "title": "Continuity Bundle Request v0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "tool", "task", "source_scope", "output"],
+  "properties": {
+    "schema_version": { "const": "continuity-bundle-request/v0" },
+    "tool": { "const": "continuity_bundle" },
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "summary"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "summary": { "type": "string", "minLength": 1 }
+      }
+    },
+    "target_refs": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "source_scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "include"],
+      "properties": {
+        "mode": { "const": "repo_local" },
+        "include": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "enum": ["nodes", "relations", "views", "fragments", "bundles", "manifests", "debts", "docs"]
+          }
+        }
+      }
+    },
+    "constraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_items": { "type": "integer", "minimum": 1 },
+        "include_inferred": { "type": "boolean" },
+        "include_stale_candidates": { "type": "boolean" },
+        "include_debt": { "type": "boolean" }
+      }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["detail"],
+      "properties": {
+        "detail": { "const": "refs_only" },
+        "artifact_mode": {
+          "type": "string",
+          "enum": ["existing_only", "generate_missing"]
+        }
+      }
+    }
+  }
+}

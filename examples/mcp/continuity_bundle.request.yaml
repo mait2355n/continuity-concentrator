@@ -1,0 +1,26 @@
+schema_version: continuity-bundle-request/v0
+tool: continuity_bundle
+task:
+  id: task.add-continuity-bundle-tool
+  summary: Add a first MCP tool that returns a Continuity Bundle for a requested task.
+target_refs:
+  - unit.continuity-bundle-tool
+  - view.schema-plus-inspection
+source_scope:
+  mode: repo_local
+  include:
+    - nodes
+    - relations
+    - views
+    - fragments
+    - bundles
+    - manifests
+    - debts
+    - docs
+constraints:
+  max_items: 20
+  include_inferred: true
+  include_stale_candidates: true
+  include_debt: true
+output:
+  detail: refs_only

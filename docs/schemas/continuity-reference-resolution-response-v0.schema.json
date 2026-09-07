@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "continuity-reference-resolution-response-v0.schema.json",
+  "title": "Continuity Reference Resolution Response v0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "tool", "ok", "data", "error", "meta"],
+  "properties": {
+    "schema_version": { "const": "continuity-reference-resolution-response/v0" },
+    "tool": { "const": "resolve_references" },
+    "ok": { "type": "boolean" },
+    "data": {
+      "oneOf": [
+        { "type": "null" },
+        { "$ref": "#/$defs/success_data" }
+      ]
+    },
+    "error": {
+      "oneOf": [
+        { "type": "null" },
+        { "$ref": "#/$defs/error" }
+      ]
+    },
+    "meta": { "$ref": "#/$defs/meta" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "ok": { "const": true } }, "required": ["ok"] },
+      "then": {
+        "properties": {
+          "data": { "$ref": "#/$defs/success_data" },
+          "error": { "type": "null" }
+        }
+      },
+      "else": {
+        "properties": {
+          "data": { "type": "null" },
+          "error": { "$ref": "#/$defs/error" }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "success_data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["resolution_status", "counts", "results"],
+      "properties": {
+        "resolution_status": { "type": "string", "enum": ["complete", "partial", "unresolved"] },
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["requested", "resolved", "unresolved"],
+          "properties": {
+            "requested": { "type": "integer", "minimum": 1 },
+            "resolved": { "type": "integer", "minimum": 0 },
+            "unresolved": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "results": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": { "$ref": "#/$defs/result" }
+        }
+      }
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["input_index", "resolution_status", "data", "warnings", "missing_fields", "detail"],
+      "properties": {
+        "input_index": { "type": "integer", "minimum": 0 },
+        "resolution_status": {
+          "type": "string",
+          "enum": [
+            "resolved",
+            "not_found",
+            "stale_handle",
+            "ambiguous_identity",
+            "ambiguous_handle",
+            "invalid_ref"
+          ]
+        },
+        "data": { "type": ["object", "null"] },
+        "warnings": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/warning" }
+        },
+        "missing_fields": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "detail": { "type": "object" }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "resolution_status": { "const": "resolved" } },
+            "required": ["resolution_status"]
+          },
+          "then": { "properties": { "data": { "type": "object" } } },
+          "else": { "properties": { "data": { "type": "null" } } }
+        }
+      ]
+    },
+    "warning": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message", "detail"],
+      "properties": {
+        "code": { "type": "string", "minLength": 1 },
+        "message": { "type": "string", "minLength": 1 },
+        "detail": { "type": "object" }
+      }
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message", "detail", "hint"],
+      "properties": {
+        "code": { "type": "string", "minLength": 1 },
+        "message": { "type": "string", "minLength": 1 },
+        "detail": { "type": "object" },
+        "hint": { "type": "string", "minLength": 1 }
+      }
+    },
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_scope",
+        "reference_corpus_profile",
+        "handle_profile",
+        "indexed_entity_count",
+        "read_only"
+      ],
+      "properties": {
+        "source_scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mode", "include"],
+          "properties": {
+            "mode": { "const": "repo_local" },
+            "include": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "$ref": "#/$defs/source_family" }
+            }
+          }
+        },
+        "reference_corpus_profile": { "const": "repo-local-canonical-examples/v0" },
+        "handle_profile": { "const": "source-qualified-sha256-base32-8/v0" },
+        "indexed_entity_count": { "type": "integer", "minimum": 0 },
+        "read_only": { "const": true }
+      }
+    },
+    "source_family": {
+      "type": "string",
+      "enum": [
+        "fragments",
+        "nodes",
+        "relations",
+        "views",
+        "debts",
+        "atlases",
+        "folios",
+        "folio_batches",
+        "decisions"
+      ]
+    }
+  }
+}

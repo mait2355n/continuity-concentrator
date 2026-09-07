@@ -1,0 +1,62 @@
+[project]
+name = "continuity-concentrator"
+version = "0.1.0"
+description = "Local continuity register, evidence retrieval, and bounded recovery context for long-running work."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "jsonschema>=4.23.0",
+  "mcp>=1.12.0,<2",
+  "pyyaml>=6.0.2",
+]
+
+[project.optional-dependencies]
+test = [
+  "jsonschema>=4.23.0",
+  "pyyaml>=6.0.2",
+]
+
+[project.scripts]
+continuity-concentrator = "continuity_concentrator.cli:main"
+continuity-concentrator-mcp = "continuity_concentrator.mcp_server:main"
+
+[project.urls]
+Repository = "https://github.com/mait2355n/continuity-concentrator"
+Documentation = "https://github.com/mait2355n/continuity-concentrator/tree/main/docs"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build]
+exclude = ["**/__pycache__", "**/*.pyc", "**/.DS_Store"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/continuity_concentrator"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"docs" = "continuity_concentrator/_assets/docs"
+"examples" = "continuity_concentrator/_assets/examples"
+"README.md" = "continuity_concentrator/_assets/README.md"
+"CONTRIBUTING.md" = "continuity_concentrator/_assets/CONTRIBUTING.md"
+"skills" = "continuity_concentrator/_assets/skills"
+"plugins" = "continuity_concentrator/_assets/plugins"
+
+[tool.hatch.build.targets.sdist]
+only-include = [
+  "src/continuity_concentrator",
+  "docs",
+  "examples",
+  "tests",
+  "scripts/verify_distribution.py",
+  "scripts/verify_pilot.py",
+  "scripts/verify_publication.py",
+  ".github",
+  ".gitignore",
+  "skills",
+  "plugins",
+  "pyproject.toml",
+  "README.md",
+  "CONTRIBUTING.md",
+  "uv.lock",
+]

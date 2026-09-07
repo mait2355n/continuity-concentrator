@@ -1,0 +1,31 @@
+schema_version: continuity-reference-resolution-response/v0
+tool: resolve_references
+ok: true
+data:
+  resolution_status: complete
+  counts:
+    requested: 1
+    resolved: 1
+    unresolved: 0
+  results:
+    - input_index: 0
+      resolution_status: resolved
+      data:
+        handle: "@2egl53zp"
+        label: 参照解決器の例示実体
+        kind: design
+        status: confirmed
+      warnings: []
+      missing_fields: []
+      detail:
+        source_match_count: 1
+error: null
+meta:
+  source_scope:
+    mode: repo_local
+    include:
+      - fragments
+  reference_corpus_profile: repo-local-canonical-examples/v0
+  handle_profile: source-qualified-sha256-base32-8/v0
+  indexed_entity_count: 6
+  read_only: true

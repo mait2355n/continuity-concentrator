@@ -1,0 +1,39 @@
+schema_version: continuity-fragment/v0
+id: decision.activation-path-pending-v0
+kind: decision
+status: pending
+subject:
+  name: Runtime activation path
+  scope: continuity-concentrator/activation
+summary: >
+  Runtime activation path is pending human decision: keep repo-local only,
+  install the repo-local plugin, register the MCP server globally, or defer.
+rationale:
+  - Plugin installation and global MCP registration change Codex runtime state.
+  - The prototype can still be reviewed and tested repo-locally without activation.
+contracts:
+  - Do not run activation commands without an explicit selected path.
+  - Record the final selected path before marking this decision closed.
+  - Keep rollback and post-activation checks attached to the selected path.
+non_goals:
+  - No silent plugin install.
+  - No silent marketplace write.
+  - No silent global MCP registration.
+evidence:
+  - type: doc
+    ref: docs/activation-decision.md
+  - type: doc
+    ref: docs/plugin-package.md
+  - type: doc
+    ref: docs/mcp-deployment.md
+uncertainty:
+  - status: pending
+    claim: The final activation path is not selected.
+freshness:
+  last_checked: "2026-06-25T00:00:00+09:00"
+  stale_when:
+    - Codex plugin install command shape changes.
+    - Codex MCP registration command shape changes.
+    - "`plugins/continuity-concentrator/.mcp.json` changes."
+related:
+  - debt.registration-and-skill-deployment

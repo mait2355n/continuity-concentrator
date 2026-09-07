@@ -1,0 +1,31 @@
+schema_version: continuity-fragment/v0
+id: design.continuity-boundary
+kind: design
+status: confirmed
+subject:
+  name: Continuity Concentrator responsibility boundary
+  scope: continuity-concentrator
+summary: >
+  Continuity Concentrator is the continuity layer. It assembles task-relevant
+  continuity material and exposes missing, inferred, stale, or conflicting
+  context without becoming an audit gate or management system.
+contracts:
+  - It may produce Continuity Bundle, Continuity Manifest, and Continuity Debt artifacts.
+  - It must preserve evidence, status, uncertainty, and unresolved points.
+  - It may be consumed by semantic-guard and resource-control-plane.
+non_goals:
+  - It must not approve or reject plans, diffs, or completed work.
+  - It must not decide project priority, authority, or execution order.
+  - It must not store general chat history as a source of truth.
+evidence:
+  - type: file
+    ref: README.md
+  - type: file
+    ref: docs/boundary.md
+freshness:
+  last_checked: "2026-06-24T00:00:00+09:00"
+  stale_when:
+    - README.md changes the system boundary.
+    - docs/boundary.md changes ownership or non-goals.
+related:
+  - decision.repo-local-v0

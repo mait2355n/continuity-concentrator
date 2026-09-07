@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "continuity-folio-v0.schema.json",
+  "title": "Continuity Folio v0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "title",
+    "status",
+    "generated_at",
+    "atlas_ref",
+    "target",
+    "record_surface",
+    "attachments",
+    "freshness",
+    "generation"
+  ],
+  "properties": {
+    "schema_version": { "const": "continuity-folio/v0" },
+    "id": { "type": "string", "minLength": 1 },
+    "title": { "type": "string", "minLength": 1 },
+    "status": { "$ref": "#/$defs/status" },
+    "generated_at": { "type": "string", "minLength": 1 },
+    "atlas_ref": { "type": "string", "minLength": 1 },
+    "target": { "$ref": "#/$defs/target" },
+    "record_surface": { "$ref": "#/$defs/record_surface" },
+    "attachments": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/attachment" }
+    },
+    "freshness": { "$ref": "#/$defs/freshness" },
+    "generation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "source_batch_ref", "review_status"],
+      "properties": {
+        "mode": { "type": "string", "enum": ["batch", "manual", "imported"] },
+        "source_batch_ref": { "type": ["string", "null"] },
+        "review_status": { "type": "string", "enum": ["provisional", "reviewed", "promoted", "rejected"] }
+      }
+    }
+  },
+  "$defs": {
+    "status": {
+      "type": "string",
+      "enum": ["draft", "active", "stale", "superseded", "pending_review"]
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "ref", "name"],
+      "properties": {
+        "kind": { "type": "string", "enum": ["project", "repository", "system", "component", "artifact", "decision", "document", "work_area"] },
+        "ref": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 }
+      }
+    },
+    "record_surface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["context", "current_state", "action", "detail_refs"],
+      "properties": {
+        "context": { "type": "string", "minLength": 1 },
+        "current_state": { "type": "string", "minLength": 1 },
+        "action": { "type": "string", "minLength": 1 },
+        "detail_refs": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "attachment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "ref", "summary"],
+      "properties": {
+        "kind": { "type": "string", "enum": ["doc", "source", "test", "schema", "command", "decision", "debt", "note", "artifact"] },
+        "ref": { "type": "string", "minLength": 1 },
+        "summary": { "type": "string", "minLength": 1 }
+      }
+    },
+    "freshness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["last_checked", "stale_when"],
+      "properties": {
+        "last_checked": { "type": ["string", "null"] },
+        "stale_when": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

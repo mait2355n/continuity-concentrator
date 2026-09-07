@@ -1,0 +1,265 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "continuity-code-note-result-v1.schema.json",
+  "title": "Code companion operation payload",
+  "description": "Payload inside continuity-result/v1. Shape and hash freshness are not semantic certification.",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "path",
+        "note_path",
+        "note_sha256",
+        "source_sha256",
+        "entity_id",
+        "created"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "continuity-code-note-result/v1"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "note_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "note_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "entity_id": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+        },
+        "created": {
+          "const": true
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "path",
+        "note_path",
+        "note_sha256",
+        "source_sha256",
+        "entity_id",
+        "reviewed_source_sha256",
+        "source_state",
+        "status",
+        "sections",
+        "markdown",
+        "relations",
+        "record_revision",
+        "register_state"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "continuity-code-note-result/v1"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "note_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "note_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "entity_id": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+        },
+        "reviewed_source_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "source_state": {
+          "enum": [
+            "current",
+            "changed"
+          ]
+        },
+        "status": {
+          "enum": [
+            "draft",
+            "inferred",
+            "confirmed",
+            "open",
+            "resolved",
+            "superseded"
+          ]
+        },
+        "sections": {
+          "type": "object",
+          "required": [
+            "役割",
+            "構成",
+            "入出力",
+            "守る条件",
+            "依存・関連",
+            "変更時の確認",
+            "未確認"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "役割": {
+              "type": "string",
+              "minLength": 1
+            },
+            "構成": {
+              "type": "string",
+              "minLength": 1
+            },
+            "入出力": {
+              "type": "string",
+              "minLength": 1
+            },
+            "守る条件": {
+              "type": "string",
+              "minLength": 1
+            },
+            "依存・関連": {
+              "type": "string",
+              "minLength": 1
+            },
+            "変更時の確認": {
+              "type": "string",
+              "minLength": 1
+            },
+            "未確認": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "markdown": {
+          "type": "string",
+          "minLength": 1
+        },
+        "relations": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "ref",
+              "revision"
+            ],
+            "properties": {
+              "type": {
+                "enum": [
+                  "depends_on",
+                  "conflicts_with",
+                  "supersedes",
+                  "derived_from",
+                  "candidate_ref"
+                ]
+              },
+              "ref": {
+                "type": "string",
+                "minLength": 1
+              },
+              "revision": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 9223372036854775807
+              }
+            }
+          }
+        },
+        "record_revision": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "register_state": {
+          "enum": [
+            "absent",
+            "current",
+            "changed"
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "path",
+        "note_path",
+        "note_sha256",
+        "source_sha256",
+        "record"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "continuity-code-note-result/v1"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "note_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "note_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "record": {
+          "type": "object",
+          "required": [
+            "entity_id",
+            "revision",
+            "record_surface"
+          ],
+          "properties": {
+            "entity_id": {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "record_surface": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

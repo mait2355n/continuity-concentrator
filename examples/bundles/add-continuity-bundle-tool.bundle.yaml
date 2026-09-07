@@ -1,0 +1,143 @@
+schema_version: continuity-bundle/v0
+task:
+  id: task.add-continuity-bundle-tool
+  summary: Add a first MCP tool that returns a Continuity Bundle for a requested task.
+generated_at: "2026-09-01T13:01:06+09:00"
+sources:
+  consulted:
+    - id: design.continuity-boundary
+      ref: examples/fragments/design.boundary.yaml
+      status: confirmed
+      reason: Defines what the tool must and must not own.
+    - id: decision.repo-local-v0
+      ref: examples/fragments/decision.repo-local-v0.yaml
+      status: draft
+      reason: Defines the initial source boundary for v0.
+    - id: docs.fragment-model
+      ref: docs/fragment-model.md
+      status: draft
+      reason: Provides initial schemas for fragment and manifest shapes.
+    - id: view.schema-plus-inspection
+      ref: examples/views/schema-plus-inspection.yaml
+      status: active
+      reason: Provides the current prototype reading surface.
+    - id: tool.contract.continuity-bundle
+      ref: docs/mcp-continuity-bundle-contract.md
+      status: draft
+      reason: Defines the MCP request and response envelope.
+    - id: docs.mcp-deployment
+      ref: docs/mcp-deployment.md
+      status: draft
+      reason: Defines project-local MCP run, smoke, and optional global registration.
+    - id: decision.repo-local-plugin-package-v0
+      ref: examples/fragments/decision.repo-local-plugin-package-v0.yaml
+      status: confirmed
+      reason: Defines the repo-local plugin package draft and install boundary.
+    - id: decision.activation-path-pending-v0
+      ref: examples/fragments/decision.activation-path-pending-v0.yaml
+      status: pending
+      reason: Defines the pending runtime activation decision.
+    - id: docs.activation-decision
+      ref: docs/activation-decision.md
+      status: pending
+      reason: Defines activation options, stop conditions, and verification checks.
+    - id: docs.coherence-policy
+      ref: docs/coherence-policy.md
+      status: draft
+      reason: Defines sibling coherence, stale propagation, and response-local read-elision escalation.
+    - id: docs.read-elision
+      ref: docs/read-elision.md
+      status: draft
+      reason: Defines when a continuity surface is sufficient without opening deeper detail refs.
+    - id: docs.plugin-package
+      ref: docs/plugin-package.md
+      status: draft
+      reason: Defines the plugin package source, validation, and installation boundary.
+    - id: implementation.continuity-bundle
+      ref: src/continuity_concentrator/bundle.py
+      status: active
+      reason: Enforces exact target witnesses, scoped reads, permitted-source freshness, task-local escalation, bounded failures, and provisional pair integrity.
+    - id: docs.overall-assessment-2026-07-11
+      ref: docs/overall-assessment-2026-07-11.md
+      status: active
+      reason: Records the integrity defects that define the current Phase A revision order.
+    - id: decision.generated-artifact-lifecycle-v0
+      ref: examples/fragments/decision.generated-artifact-lifecycle-v0.yaml
+      status: confirmed
+      reason: Defines v0 promotion policy for generated artifacts.
+node_refs:
+  - project.continuity-concentrator
+  - area.model-foundation
+  - unit.continuity-bundle-tool
+relation_refs:
+  - rel.project-contains-area-model-foundation
+  - rel.area-contains-unit-bundle-tool
+  - rel.bundle-tool-produces-bundle
+  - rel.bundle-tool-depends-on-bundle-schema
+  - rel.bundle-tool-stale-propagates-to-manifest
+view_refs:
+  - view.schema-plus-inspection
+concentrated_context:
+  - The MCP tool validates repo-local requests and returns a task-scoped refs-only bundle response.
+  - The tool output should expose missing, inferred, stale, and debt refs instead of hiding uncertainty.
+  - The tool must not audit correctness or decide project priority.
+  - The first source boundary should stay repo-local unless explicitly expanded.
+  - The current prototype validates the continuity graph, deterministic selector, MCP wrapper, local stdio startup, and project-path stdio startup.
+  - The repo-local plugin package draft bundles the skill and MCP config, but it is not installed.
+  - Runtime activation remains a pending human decision.
+  - The read-elision surface states when detail refs are escalation refs instead of a default reading list.
+  - Explicit targets require response witnesses; excluded or unrelated targets fail closed.
+  - Source scope limits parsed families, and status constraints apply through graph expansion.
+  - Generated pairs reject path indirection and overwrite, and roll back the first file when pair commit fails.
+  - Existing task pairs stop when a permitted current dependency is newer than the bundle freshness marker.
+  - Activation and generation escalation are task-local; unrelated pending decisions do not become active merely by appearing in detail refs.
+read_elision:
+  status: partial
+  summary: Use this continuity surface first; detail_refs are escalation refs, not a default reading list.
+  safe_without_detail_read:
+    - Orient to the selected task, graph refs, known pending decisions, and next action.
+    - Continue planning or low-risk documentation work when the action does not change public behavior, schemas, runtime activation, or files listed in detail_refs.
+    - Report current continuity state and relevant refs without promoting unrelated pending decisions.
+  must_read_detail_when:
+    - The action edits source, schemas, deployment, activation, plugin packaging, or files named in detail_refs.
+    - The action depends on missing, inferred, stale, debt, or pending-decision material.
+    - The action changes public I/O, runtime registration, global configuration, generated artifact promotion, or ownership boundaries.
+  active_escalation_refs:
+    - ref: rel.bundle-tool-stale-propagates-to-manifest
+      reason: Selected relation has type stale_propagates_to.
+    - ref: debt.registration-and-skill-deployment
+      reason: Selected continuity debt remains unresolved.
+    - ref: examples/decisions/activation-path.pending.record.yaml
+      reason: Runtime activation path is still a pending human decision.
+  basis_refs:
+    - docs/coherence-policy.md
+    - docs/read-elision.md
+    - docs/mcp-continuity-bundle-contract.md
+constraints:
+  - Keep output structured and versioned.
+  - Prefer incomplete explicit output over confident reconstruction.
+  - Do not add broad external retrieval in the first tool.
+missing:
+  - id: deployment.global-registration
+    reason: Project-local MCP deployment and a repo-local plugin package draft exist, but global MCP registration and plugin or skill installation are not chosen.
+    impact: Other sessions can inspect the repo-local plugin package and run the server from this workspace, but cannot assume global tool, plugin, or skill availability.
+inferred:
+  - claim: Generated artifacts should stay outside source examples until manually reviewed.
+    basis: decision.generated-artifact-lifecycle-v0 and docs/generated-artifact-lifecycle.md.
+    status: inferred
+stale_candidates: []
+handoff:
+  next_action: Refresh acceptance evidence for the bounded freshness and task-local escalation paths before revisiting runtime activation.
+  detail_refs:
+    - src/continuity_concentrator/bundle.py
+    - src/continuity_concentrator/mcp_server.py
+    - docs/activation-decision.md
+    - docs/coherence-policy.md
+    - docs/mcp-deployment.md
+    - docs/plugin-package.md
+    - docs/fragment-model.md
+    - docs/read-elision.md
+    - docs/example-artifacts.md
+    - docs/generated-artifact-lifecycle.md
+    - docs/overall-assessment-2026-07-11.md
+    - examples/views/schema-plus-inspection.yaml

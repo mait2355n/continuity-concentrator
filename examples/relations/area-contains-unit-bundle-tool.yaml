@@ -1,0 +1,15 @@
+schema_version: continuity-relation/v0
+id: rel.area-contains-unit-bundle-tool
+kind: relation
+type: contains
+status: confirmed
+source: area.model-foundation
+target: unit.continuity-bundle-tool
+reason: The future bundle MCP tool is the first concrete user of the model foundation.
+effect: Area-level model changes may alter the bundle tool contract.
+evidence_refs:
+  - docs/prototype-brief-2026-06-25.md
+freshness:
+  last_checked: "2026-06-25T00:00:00+09:00"
+  stale_when:
+    - The first MCP tool target changes.
