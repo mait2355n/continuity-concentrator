@@ -4,9 +4,11 @@
 
 CLIとMCPで保存・検索・束化・根拠差分・訂正を行う。説明を読み、実際に改修し、次の担当へ訂正を戻せることを目指す。
 
+同じ案件で案を比較している途中なら、[未決の相談の引継ぎ](docs/consultation.md)を使える。CLI の `resume-consultation` は指定した発言記録から目的、未決の問い、誰のどの案を比べているかを取り出す。台帳は使わない。
+
 ## コードの隣から読む
 
-[`src/continuity_concentrator/`](src/continuity_concentrator/) の14本のPythonモジュールには、それぞれ `名前.py.cc.md` がある。役割、構成、入出力、守る条件、依存・関連、変更時の確認、未確認の七節を持つ。相対リンクで繋がり、GitHub上でも読める。
+[`src/continuity_concentrator/`](src/continuity_concentrator/) の各Pythonモジュールには `名前.py.cc.md` がある。役割、構成、入出力、守る条件、依存・関連、変更時の確認、未確認の七節を持つ。相対リンクで繋がり、GitHub上でも読める。
 
 - [同梱資料の位置を決める](src/continuity_concentrator/paths.py.cc.md): 小さな部品の例
 - [操作を繋ぐサービス](src/continuity_concentrator/service.py.cc.md): 保存・検索・束化の全体

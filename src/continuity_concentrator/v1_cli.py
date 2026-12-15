@@ -13,11 +13,18 @@ import yaml
 
 
 V1_COMMANDS = {"init", "project-add", "projects", "capture", "update", "ingest", "search", "source-changes", "bundle", "resolve", "read", "history", "check", "export", "import", "relocate", "request", "migrate-v0",
-               "code-note-init", "code-note-read", "code-note-sync"}
+               "code-note-init", "code-note-read", "code-note-sync", "resume-consultation"}
 
 
 def add_parsers(subparsers: argparse._SubParsersAction) -> None:
     for name in sorted(V1_COMMANDS):
+        if name == "resume-consultation":
+            parser = subparsers.add_parser(name, help="preview one open consultation from JSON without a store")
+            parser.add_argument("--project", dest="project_id", required=True)
+            parser.add_argument("--topic", required=True)
+            parser.add_argument("--file", required=True, help="explicit JSON input or - for stdin")
+            parser.add_argument("--max-bytes", type=int, default=32768)
+            continue
         parser = subparsers.add_parser(name, help=f"v1 continuity register: {name}")
         parser.add_argument("--store", type=Path, default=None, help="explicit register directory; defaults to CONTINUITY_STORE")
         if name in {"project-add", "capture", "update", "ingest", "search", "source-changes", "bundle", "resolve", "read", "history", "check", "relocate", "migrate-v0", "code-note-init", "code-note-read", "code-note-sync"}:
@@ -95,18 +102,27 @@ def add_parsers(subparsers: argparse._SubParsersAction) -> None:
             parser.add_argument("--operation", required=True, help="v1 operation name for structured batch/advanced arguments")
 
 
-def _input(path: str):
+def _input_text(path: str, *, utf8_stdin: bool = False) -> str:
+    limit = 16 * 1024 * 1024
     if path == "-":
-        text = sys.stdin.read(16 * 1024 * 1024 + 1)
-        if len(text.encode("utf-8")) > 16 * 1024 * 1024:
-            raise ValueError("Input exceeds 16 MiB.")
+        stream = getattr(sys.stdin, "buffer", None) if utf8_stdin else None
+        if stream is None:
+            # Preserve existing commands and text-only callers such as StringIO.
+            text = sys.stdin.read(limit + 1)
+            if len(text.encode("utf-8")) > limit:
+                raise ValueError("Input exceeds 16 MiB.")
+            return text
+        raw = stream.read(limit + 1)
     else:
         with Path(path).open("rb") as stream:
-            raw = stream.read(16 * 1024 * 1024 + 1)
-        if len(raw) > 16 * 1024 * 1024:
-            raise ValueError("Input exceeds 16 MiB.")
-        text = raw.decode("utf-8")
-    return yaml.safe_load(text)
+            raw = stream.read(limit + 1)
+    if len(raw) > limit:
+        raise ValueError("Input exceeds 16 MiB.")
+    return raw.decode("utf-8")
+
+
+def _input(path: str):
+    return yaml.safe_load(_input_text(path))
 
 
 def _write_new(path: Path, content: str) -> None:
@@ -133,11 +149,44 @@ def _backup_input(path: str):
         return json.load(stream)
 
 
+def _consultation(args: argparse.Namespace) -> dict:
+    from .consultation import resume_consultation
+    from .records import ContinuityError, json_bytes
+    from .service import MAX_BUDGET, envelope, integer
+
+    operation = "resume_consultation"
+    try:
+        limit = integer(args.max_bytes, "max_bytes", 512, MAX_BUDGET)
+        data = resume_consultation(_input_text(args.file, utf8_stdin=True), args.project_id, args.topic)
+        response = envelope(operation, data)
+        size = json_bytes(response)
+        if size > limit:
+            raise ContinuityError("budget_too_small", "Consultation exceeds max_bytes.",
+                                  {"required_bytes": size, "max_bytes": limit}, "Increase --max-bytes.")
+        return response
+    except ContinuityError as exc:
+        return envelope(operation, error={"code": exc.code, "message": str(exc),
+                                          "detail": exc.detail, "hint": exc.hint})
+    except (OSError, ValueError) as exc:
+        return envelope(operation, error={"code": "input_or_output_error", "message": str(exc),
+                                          "detail": {"exception_type": type(exc).__name__},
+                                          "hint": "Check the UTF-8 JSON input and its size."})
+
+
 def run(args: argparse.Namespace) -> int:
     from .records import canonical_json
     from .service import envelope, invoke
 
     operation = args.command
+    if operation == "resume-consultation":
+        response = _consultation(args)
+        line = canonical_json(response) + "\n"
+        output = getattr(sys.stdout, "buffer", None)
+        if output is None:
+            sys.stdout.write(line)
+        else:
+            output.write(line.encode("utf-8"))
+        return 0 if response["ok"] else 1
     values = vars(args).copy()
     values.pop("command")
     store = values.pop("store") or os.environ.get("CONTINUITY_STORE")

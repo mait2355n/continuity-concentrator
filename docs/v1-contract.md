@@ -19,6 +19,8 @@ Repository profile: schema_version `continuity-public-profile/v1`; repository_id
 
 ## Project and record data
 
+For v1 `read`, `history`, `resolve`, `bundle` and `source_changes`, a valid final `・UUID` identifies the record even when the label starts with `@` or equals another record's handle. A bare handle retains its store-local meaning. With such a label, direct reads of an absent or foreign UUID now report `record_not_found` or `record_project_conflict`, respectively. Index-based queries retain the supplied reference in their missing entries. Register methods and writes keep their original parsing rules. Use the checked UUID and revision for updates.
+
 Project: `{project_id: slug, label: string, root: absolute canonical directory, created_at: ISO8601}`. Project id matches `[A-Za-z0-9][A-Za-z0-9._-]{0,79}`. Existing project binding is immutable through add; exact repeated binding is idempotent. Explicit project-root relocation is a separate operation; it retains identity, checks the expected old root, and records the change; never infers moves from equal content.
 
 Record input/output schema_version is `continuity-record/v1`.
@@ -92,6 +94,12 @@ CLI uses `source-changes`, `update --expect N --file PATCH [--refresh-evidence -
 The record surface maps role/composition/change checks to context/current_state/action, with code and companion locators in detail_refs. Body preserves the complete Markdown after front matter; complete source and companion bytes remain in evidence. Contracts, unverified claims and explicitly declared relations are retained under existing record rules. Code-note status is authored, not machine acceptance. General capture/update may still change a stored copy, but never the companion; read exposes the divergence and sync explicitly selects the local document at the expected register revision.
 
 CLI: `code-note-init`, `code-note-read`, `code-note-sync`, all with `--path` and an explicit project/store. Read belongs to MCP continuity_query; init/sync to continuity_write. Unlike register-only writes, init deliberately creates a companion inside the selected root. Payload and front-matter shapes are [continuity-code-note-result/v1](schemas/continuity-code-note-result-v1.schema.json) and [continuity-code-note/v1](schemas/continuity-code-note-v1.schema.json). The [usage guide](code-notes.md) specifies seven required Markdown sections, error codes, observation and relocation limits.
+
+## Preview an open consultation (CLI only)
+
+`resume-consultation --project ID --topic ID --file JSON [--max-bytes N]` takes one explicitly selected JSON file or stdin (`-`) up to 16 MiB. It does not use a register, register operations, or MCP. The [input and example](consultation.md) describe the ordered statements, their scope, correction and decision targets, and the owner's final open question.
+
+The standard `continuity-result/v1` envelope has operation `resume_consultation`. On success, `data.successor` contains only the purpose, open question and current options when the caller declares the end verified. Otherwise it is empty. `data["以前の案・現状未確認"]` contains any historical options. `data.evidence` identifies the supplied source, participants, endpoint, statements and actions. The standard response budget applies. Contradictory references or incomplete statements fail with `invalid_consultation` and no partial view. The caller remains responsible for attribution, coverage and interpretation.
 
 ## Verification and remaining authority
 

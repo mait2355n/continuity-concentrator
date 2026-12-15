@@ -2,7 +2,7 @@
 schema_version: continuity-code-note/v1
 entity_id: 29c0b37a-600b-493e-b5b3-24057dbc2345
 source: service.py
-source_sha256: 11c039a89479190b0151ff85b72f584225f2556e0465c91013a16aaf64d331cb
+source_sha256: 3c071edf8f72eef481ff97815a1d4b86fa744d3ba6bf028e80459f6477d36e6d
 status: inferred
 ---
 
@@ -38,6 +38,8 @@ code_note三操作はproject_idとroot相対のコードpathを受ける。init�
 
 ## 守る条件
 
+- `read`、`history`、`resolve`、`bundle`、`source_changes` は、表示名が「@」で始まっても末尾の「・UUID」で記録を読む。短縮名だけを渡すと同じ台帳内の別記録を指す場合がある。
+- `_read_ref` の変換は照会に限る。更新や移転には案件、UUID、改訂番号を照合して使う。関係先の版を自動取得する処理も従来のまま。
 - updateは取得時と保存時に期待改版を確認する。根拠刷新にはpatch後の全pathに一致する観測hash表を要求し、現行が違えば保存前にsource_changedで拒む。表を渡しただけで文面を確認済みにしない。
 - `record_surface` だけ子欄を併合し、他の配列・物体は指定された全体を置換する。captureの全置換と取り違えない。ingestは著者が変更した本文・surfaceを自動で上書きしない。
 - scopeが空なら全記録、指定時は空scope・同一・スラッシュ成分単位の祖先と子孫を候補にする。字句得点はlabel=8、tags=6、surface/契約=4、body=1。同点はUUID順で、index表示に変えても順位は変わらない。

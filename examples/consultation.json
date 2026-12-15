@@ -1,0 +1,18 @@
+{
+  "project_id": "demo",
+  "topic_id": "map",
+  "source": "地図の打合せ・第2稿",
+  "owner": "編集者",
+  "through": "e8",
+  "tail_verified": true,
+  "events": [
+    {"id":"e1","act":"propose","by":"編集者","scope":"目印","idea":"a","label":"橋"},
+    {"id":"e2","act":"propose","by":"案内係","scope":"目印","idea":"b","label":"橋"},
+    {"id":"e3","act":"propose","by":"製図係","scope":"目印","idea":"c","label":"水門"},
+    {"id":"e4","act":"withdraw","by":"案内係","scope":"目印","idea":"b","target":"e2"},
+    {"id":"e5","act":"correct","by":"製図係","scope":"目印","idea":"c","target":"e3","label":"水車"},
+    {"id":"e6","act":"quote","by":"編集者","scope":"目印","idea":"c","target":"e5","label":"水車"},
+    {"id":"e7","act":"mention","by":"案内係","scope":"目印","idea":"d","label":"井戸"},
+    {"id":"e8","act":"ask","by":"編集者","scope":"目印","purpose":"散歩道の分岐を見つけやすくする","question":"地図にどの目印を載せる？","compare":["e1","e5"],"previous":["e7"]}
+  ]
+}
