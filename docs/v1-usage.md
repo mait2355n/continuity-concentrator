@@ -16,7 +16,9 @@ continuity-concentrator-mcp --help
 
 checkout から使う場合は、以下の `continuity-concentrator` を `uv run --python 3.13 --project /absolute/path/to/continuity-concentrator continuity-concentrator` に置き換える。配布物を自分で作る場合は checkout で `uv build` を実行する。CLI/MCP は同じ `service.py` を呼ぶ。
 
-CLI は各コマンドの `--store DIRECTORY`、省略時は `CONTINUITY_STORE` を使う。どちらもなければ失敗する。作業ディレクトリから台帳を推測しない。保存先には `register.sqlite3` を置き、初期化以外の操作は未作成の台帳を勝手に作らない。
+台帳を使う CLI は各コマンドの `--store DIRECTORY`、省略時は `CONTINUITY_STORE` を使う。どちらもなければ失敗する。作業ディレクトリから台帳を推測しない。保存先には `register.sqlite3` を置き、初期化以外の操作は未作成の台帳を勝手に作らない。
+
+発言記録だけで[未決の相談を再開する](consultation.md)場合、CLI の `resume-consultation` は指定した JSON だけを読み、保存先の設定も初期化も要らない。
 
 実利用の設定例は以下。`project-add` は既存の絶対ディレクトリをプロジェクト ID へ結び付けるため、対象プロジェクトのルートで実行する。
 
@@ -136,6 +138,8 @@ continuity-concentrator read --project demo ba65cc10-2301-4b28-ae91-4fd99bc42201
 原資料が変わっていれば現在資料の読取は既定で失敗する。変化を調べるために `--allow-changed` を指定すると、変更状態と保存時・現在の両ハッシュを伴う抜粋を返す。保存済み原文の読取は `not_live_source: true` であり、現在も有効とは扱わない。`truncated` / `next_line` があれば次の行範囲を要求する。途中の一行が予算に収まらなければ予算を増やす。
 
 返された `@` で始まる短縮取手は同じ台帳内の読取に再利用できる。永続参照には UUID、表示と併記する場合は `表示名・UUID` を使う。名前だけでは解決しない。取手は台帳に依存し、別台帳へ持ち込む識別子ではない。
+
+表示名が別の記録の短縮取手と同じでも、`read`、`history`、`resolve`、`bundle`、`source-changes` は末尾の「・UUID」で対象を選ぶ。表示名だけを切り出すと別の記録を指し得る。訂正には読んだ案件、UUID、改訂番号を確かめて使う。
 
 ### 作業結果や訂正を戻す
 

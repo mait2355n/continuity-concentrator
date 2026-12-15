@@ -8,6 +8,7 @@
 |---|---|---|
 |資料の取込|原文・hash保持、範囲外・リンク・非UTF-8・過大資料の拒否|`test_sources_v1`、`test_service_v1`|
 |保存と再開|別プロセス再開、不変な旧版、版競合、一括失敗の巻戻し、明示移設|`test_register_v1`、`test_service_v1`|
+|未決の相談|同名の案、引用者と発案者、訂正・撤回・採否の対象、末尾未確認、入力衝突、台帳不要のCLI|`test_consultation`|
 |必要な理解を選ぶ|同名別UUID、scope、空振り、関係、不足と未確認を保持する|`test_service_v1`、`test_maintenance_v1`|
 |古さを見つける|mtimeに依存しないhash照合、依存版の変化、削除、差分の欠落・予算制約|`test_source_changes`、`test_sources_v1`|
 |部分訂正|省略欄の保全、観測後の原資料変化と版競合を拒否|`test_maintenance_v1`|

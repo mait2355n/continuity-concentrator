@@ -188,6 +188,44 @@ class MaintenanceTests(unittest.TestCase):
         self.assertIsNone(missing["sources"][0]["diff"])
         self.call("source_changes", project_id="case", refs=[], error="invalid_argument")
 
+    def test_display_reference_wins_over_another_records_handle_only_on_reads(self):
+        self.call("capture", project_id="case", record={
+            "entity_id": OTHER, "kind": "note", "label": "凡例",
+            "record_surface": self.before["record_surface"]})
+        register = Register(self.store)
+        handle = register.handle(OTHER)
+        self.update({"label": handle})
+        change = self.call("source_changes", project_id="case", refs=[RID])
+        ref = change["records"][0]["ref"]
+        self.assertEqual(ref, handle + "・" + RID)
+        self.assertEqual(self.call("read", project_id="case", ref=handle)["record"]["entity_id"], OTHER)
+        self.assertEqual(self.call("read", project_id="case", ref=ref, revision=1)["record"], self.before)
+        for full in (ref, "@地図・凡例・" + RID):
+            with self.subTest(full=full):
+                self.assertEqual(self.call("read", project_id="case", ref=full)["record"]["entity_id"], RID)
+                history = self.call("history", project_id="case", ref=full)["revisions"]
+                self.assertEqual([item["revision"] for item in history], [1, 2])
+                resolved = self.call("resolve", project_id="case", refs=[full, handle], fields=["entity_id"])
+                self.assertEqual(resolved["results"], [{"entity_id": RID}, {"entity_id": OTHER}])
+                bundle = self.call("bundle", project_id="case", refs=[full], task="凡例を選ぶ")
+                self.assertEqual(bundle["manifest"]["missing"], [])
+                self.assertEqual(self.call("source_changes", project_id="case", refs=[full])["missing"], [])
+        self.call("update", project_id="case", ref=ref, expected_revision=2,
+                  patch={"label": "別名"}, error="reference_invalid")
+        self.assertEqual(register.get(RID)["label"], handle)
+        self.assertEqual(register.get(OTHER)["revision"], 1)
+
+    def test_display_reference_retains_project_boundary_and_does_not_fall_back_to_handle(self):
+        self.call("project_add", project_id="atlas", root=str(self.root))
+        handle = Register(self.store).handle(RID)
+        for op in ("read", "history"):
+            with self.subTest(op=op):
+                self.call(op, project_id="case", ref=handle + "・" + MISSING, error="record_not_found")
+                self.call(op, project_id="atlas", ref=handle + "・" + RID, error="record_project_conflict")
+                self.call(op, project_id="case", ref=handle + "・" + RID + "・x", error="reference_invalid")
+        refs = [handle + "・", handle + "・" + MISSING]
+        self.assertEqual(self.call("resolve", project_id="case", refs=refs)["missing"], refs)
+
     def test_real_cli_index_diff_and_update(self):
         def cli(*args):
             proc = subprocess.run([sys.executable, "-m", "continuity_concentrator.cli", *args,

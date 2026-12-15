@@ -1,17 +1,23 @@
 ---
 name: continuity-concentrator
-description: 長期作業の再開や引継ぎで、登録済みの仕様・判断・根拠・未解決を検索して作業用の束を作り、結果や訂正を版付きで戻す。v1 のローカル台帳を使う継続記録の収集・更新にも使う。
+description: 長期作業の再開や引継ぎで、登録済みの仕様・判断・根拠・未解決を検索して作業用の束を作り、結果や訂正を版付きで戻す。v1 のローカル台帳を使う継続記録の収集・更新や、発案者と根拠を保った未決の相談の再開にも使う。
 ---
 
 # Continuity Concentrator
 
 作業の続きに必要な仕様、判断理由、根拠、未解決、次行動を、全会話の再読に頼らず復帰できる形で保存・取得する。対象作業に過去の文脈が不要なら、台帳の読取を儀式として追加しない。
 
-## 利用先を確かめる
+## 未決の相談を続ける
+
+同じ案件と話題の相談なら、冒頭は目的、未決の問い、比較中の案までに絞り、誰の案かを添える。発案者が分からなければ「未確認」とし、引用者や記録者で補わない。履歴の末尾を確認できないときは「以前の案・現状未確認」と分ける。撤回済みの案は戻さない。
+
+手元の CLI が対応し、発言と対象を照合した JSON があるときは `continuity-concentrator resume-consultation --project ID --topic ID --file FILE` を使える。台帳の設定や作成は不要。入力の作り方は、リポジトリの [相談の引継ぎ例](https://github.com/mait2355n/continuity-concentrator/blob/main/docs/consultation.md) を参照する。`data.successor` と `data["以前の案・現状未確認"]` を区別する。採否や訂正の対象は `data.evidence` の発言 ID から元の資料へ戻って確かめる。曖昧な指示を特定の案の採用や実行許可に読み替えない。
+
+## 台帳の利用先を確かめる
 
 v1 は MCP `continuity_query` / `continuity_write`、または `continuity-concentrator` CLI を使う。同じサービスを呼ぶので、実行可能な経路を選ぶ。古い `continuity_bundle` / `resolve_references`、CLI `resolve-refs` は例示資料用の v0 互換経路で、v1 台帳を読まない。
 
-CLI は `--store DIRECTORY` または `CONTINUITY_STORE` が必要。MCP は起動時の `--store` / 環境変数へ固定され、工具引数で保存先を切り替えない。プラグインの `--user-store` は `CONTINUITY_STORE` を優先し、なければ `~/.local/share/continuity-concentrator` へ結び付く。起動だけでは台帳もプロジェクトも作らない。
+台帳を使う CLI は `--store DIRECTORY` または `CONTINUITY_STORE` が必要。MCP は起動時の `--store` / 環境変数へ固定され、工具引数で保存先を切り替えない。プラグインの `--user-store` は `CONTINUITY_STORE` を優先し、なければ `~/.local/share/continuity-concentrator` へ結び付く。起動だけでは台帳もプロジェクトも作らない。
 
 最初に `projects` で対象の `project_id` と root を確認する。新規の継続記録作業なら、ユーザーが指定した保存先へ `init`、対象の既存絶対ディレクトリへ `project_add` / CLI `project-add` を行う。読取依頼から保存先やプロジェクトを勝手に新設しない。必要な対象が特定できない場合は欠落として返す。
 
@@ -62,6 +68,8 @@ continuity-concentrator bundle --project my-project \
 ## 参照と根拠を部分読取する
 
 `resolve` は `refs` と `fields` で必要な項目だけを取得する。工具が返した `@` 取手は同じ台帳内の短縮参照として使い、永続記録の参照には UUID、表示と併記する場合は `表示名・UUID` を使う。名前、位置、内容ハッシュ、取手を実体の同一性と取り違えない。ラベルだけでは解決しない。
+
+表示名が別の記録の短縮参照と同じ場合、表示名だけを切り出すと別の記録を指す。照会には末尾の UUID も渡し、訂正には読んだ記録の案件、UUID、改訂番号を確かめて使う。
 
 `read` は既定で保存済み記録全体、`revision` 指定で旧版を返す。本文だけなら `body_only: true`（CLI `--body`）。根拠の現在資料は `evidence_index`、`start_line`、`line_count` で読む。保存時の根拠原文は `stored_source: true`（CLI `--stored-source`）と `evidence_index` で読む。
 

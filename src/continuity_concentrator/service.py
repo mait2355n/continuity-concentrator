@@ -46,6 +46,18 @@ def strings(value: Any, name: str, maximum: int = 200) -> list[str]:
     return value
 
 
+def _read_ref(ref: str) -> str:
+    """A display label may itself be a handle. Normalize only v1 query inputs."""
+    if isinstance(ref, str) and ref.startswith("@") and "・" in ref:
+        try:
+            return identity(ref)
+        except ContinuityError as exc:
+            if exc.code != "reference_invalid":
+                raise
+            # Preserve the existing error or missing entry for malformed inputs.
+    return ref
+
+
 def scope_matches(record_scope: str, requested: str) -> bool:
     return not requested or not record_scope or record_scope == requested or requested.startswith(record_scope + "/") or record_scope.startswith(requested + "/")
 
@@ -396,6 +408,7 @@ class ContinuityService:
     def _resolve_id(ref: str, index: dict, handles: dict) -> str:
         if not isinstance(ref, str):
             fail("invalid_reference", "Reference must be a string.")
+        ref = _read_ref(ref)
         rid = handles.get(ref) if ref.startswith("@") else identity(ref)
         if rid not in index:
             fail("reference_not_found", "Reference is absent from the selected project.", ref=ref)
@@ -662,7 +675,7 @@ class ContinuityService:
         integer(max_bytes, "max_bytes", 512, MAX_BUDGET)
         if revision is not None:
             integer(revision, "revision", 1, 2147483647)
-        record = self.register.get(ref, project_id=project_id, revision=revision)
+        record = self.register.get(_read_ref(ref), project_id=project_id, revision=revision)
         if any(type(v) is not bool for v in (allow_changed, body_only, stored_source)):
             fail("invalid_argument", "Read switches must be boolean.")
         if stored_source and evidence_index is None:
@@ -709,7 +722,7 @@ class ContinuityService:
 
     def history(self, project_id: str, ref: str, max_bytes: int = DEFAULT_BUDGET) -> dict:
         return {"revisions": [{**self._surface(r), "created_at": r["created_at"], "updated_at": r["updated_at"],
-                               "evidence": evidence_metadata(r)} for r in self.register.history(ref, project_id=project_id)]}
+                               "evidence": evidence_metadata(r)} for r in self.register.history(_read_ref(ref), project_id=project_id)]}
 
     def check(self, project_id: str) -> dict:
         integrity = self.register.check_integrity()
