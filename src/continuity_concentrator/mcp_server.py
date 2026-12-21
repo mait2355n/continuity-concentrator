@@ -15,7 +15,7 @@ from continuity_concentrator.reference_resolver import build_reference_resolutio
 mcp = FastMCP("continuity-concentrator", json_response=True)
 
 _store: str | None = os.environ.get("CONTINUITY_STORE")
-READ_OPERATIONS = {"dependents", "resume_consultation", "projects", "search", "source_changes", "bundle", "resolve", "read", "history", "check", "export", "code_note_read"}
+READ_OPERATIONS = {"guide", "dependents", "resume_consultation", "projects", "search", "source_changes", "bundle", "resolve", "read", "history", "check", "export", "code_note_read"}
 WRITE_OPERATIONS = {"note", "init", "project_add", "capture", "update", "ingest", "restore", "relocate", "migrate_v0", "code_note_init", "code_note_sync"}
 
 
@@ -25,6 +25,8 @@ def _operational_call(operation: str, arguments: dict[str, Any], *, write: bool)
     operation = operation.replace("-", "_")
     if operation not in allowed:
         return envelope(operation, error={"code": "operation_not_allowed", "message": "Use the matching read or write tool.", "detail": {"allowed": sorted(allowed)}, "hint": "Choose an advertised operation."})
+    if operation == "guide":
+        return invoke(None, operation, arguments)
     if operation == "resume_consultation":
         # No file or store selection through a consultation payload.
         from .consultation import consultation_response
@@ -36,8 +38,12 @@ def _operational_call(operation: str, arguments: dict[str, Any], *, write: bool)
 
 @mcp.tool(annotations={"readOnlyHint": True, "destructiveHint": False, "openWorldHint": False}, structured_output=True)
 def continuity_query(operation: str, arguments: dict[str, Any]) -> dict[str, Any]:
-    """v1 reads: projects, dependents, search, source_changes, bundle, resolve, read, history, check, export, code_note_read.
+    """v1 reads: guide, projects, dependents, search, source_changes, bundle, resolve, read, history, check, export, code_note_read.
 
+    guide takes literal text or an exact term (key or Japanese name), optional
+    limit (1..5, default 3) and max_bytes. Local advisory terms only. No store.
+    Set guide=true on bundle or resume_consultation for optional data.guidance.
+    Keep suggestions separate from evidence, acceptance, and instructions.
     resume_consultation takes project_id, topic_id and document (a JSON
     object or its literal JSON text), optional max_bytes. No file or store.
     An unverified tail yields no current options. This never adopts an idea.

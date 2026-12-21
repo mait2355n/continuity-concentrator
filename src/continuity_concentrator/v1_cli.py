@@ -13,19 +13,30 @@ import tempfile
 import yaml
 
 
-V1_COMMANDS = {"dependents", "note", "init", "project-add", "projects", "capture", "update", "ingest", "search", "source-changes", "bundle", "resolve", "read", "history", "check", "export", "import", "relocate", "request", "migrate-v0",
+V1_COMMANDS = {"guide", "dependents", "note", "init", "project-add", "projects", "capture", "update", "ingest", "search", "source-changes", "bundle", "resolve", "read", "history", "check", "export", "import", "relocate", "request", "migrate-v0",
                "code-note-init", "code-note-read", "code-note-sync", "resume-consultation", "demo"}
 
 
 def add_parsers(subparsers: argparse._SubParsersAction) -> None:
     for name in sorted(V1_COMMANDS):
+        if name == "guide":
+            parser = subparsers.add_parser(name, help="suggest Work Vocabulary terms locally without a store")
+            content = parser.add_mutually_exclusive_group(required=True)
+            content.add_argument("--text", help="literal context")
+            content.add_argument("--term", help="an exact Japanese term or vocabulary key")
+            content.add_argument("--file", help="plain UTF-8 text, or - for stdin")
+            parser.add_argument("--limit", type=int, default=3, help="maximum suggestions (1-5)")
+            parser.add_argument("--max-bytes", type=int, default=32768)
+            continue
         if name == "demo":
-            subparsers.add_parser(name, help="try the bundled open question without a store")
+            parser = subparsers.add_parser(name, help="try the bundled open question without a store")
+            parser.add_argument("--guide", action="store_true", help="include advisory vocabulary")
             continue
         if name == "resume-consultation":
             parser = subparsers.add_parser(name, help="preview one open consultation from JSON without a store")
             parser.add_argument("--project", dest="project_id", required=True)
             parser.add_argument("--topic", required=True)
+            parser.add_argument("--guide", action="store_true", help="include advisory vocabulary")
             parser.add_argument("--file", required=True, help="explicit JSON input or - for stdin")
             parser.add_argument("--max-bytes", type=int, default=32768)
             continue
@@ -80,6 +91,7 @@ def add_parsers(subparsers: argparse._SubParsersAction) -> None:
             parser.add_argument("--view", choices=("surface", "index"), default="surface")
         if name == "bundle":
             parser.add_argument("--task", required=True)
+            parser.add_argument("--guide", action="store_true", help="include advisory vocabulary")
             parser.add_argument("--ref", dest="refs", action="append")
             parser.add_argument("--require-kind", dest="required_kinds", action="append")
         if name == "resolve":
@@ -237,7 +249,7 @@ def _consultation(args: argparse.Namespace) -> dict:
         else:
             values = {"project_id": args.project_id, "topic_id": args.topic, "max_bytes": args.max_bytes}
             path = args.file
-        return consultation_response({**values, "document": _input_text(path)})
+        return consultation_response({**values, "document": _input_text(path), "guide": args.guide})
     except (OSError, ValueError) as exc:
         return envelope("resume_consultation", error={
             "code": "input_or_output_error", "message": str(exc),
@@ -268,8 +280,13 @@ def run(args: argparse.Namespace) -> int:
         return _emit(_consultation(args))
     values = vars(args).copy()
     values.pop("command")
-    store = values.pop("store") or os.environ.get("CONTINUITY_STORE")
+    store = values.pop("store", None) or os.environ.get("CONTINUITY_STORE")
     try:
+        if operation == "guide":
+            path = values.pop("file")
+            if path is not None:
+                values["text"] = _input_text(path)
+            return _emit(invoke(None, operation, {k: v for k, v in values.items() if v is not None}))
         if not store:
             raise ValueError("Pass --store or set CONTINUITY_STORE to an explicit register directory.")
         output = values.pop("output", None)

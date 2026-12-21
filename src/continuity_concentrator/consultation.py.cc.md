@@ -2,7 +2,7 @@
 schema_version: continuity-code-note/v1
 entity_id: 5069470c-b938-4c97-a591-db5a8fb6a70d
 source: consultation.py
-source_sha256: 3a1717fa36432681770385fb2f097885a52417cc1fa47c39fd24b1e795a1900a
+source_sha256: 495ccff09e2417e02e233852cdb5c6748c2ca86db775f05dbd4302f8134bfbdc
 status: inferred
 ---
 
@@ -23,6 +23,8 @@ status: inferred
 JSON 文字列、案件 ID、話題 ID を受け取る。`successor` に目的、未決の問い、比較中の案を返す。「以前の案・現状未確認」と `evidence` は別欄。入力の不足や矛盾では `invalid_consultation` を返すための例外を送る。
 
 ## 守る条件
+
+任意の `guide` は真偽値だけを受け付ける。成功した相談結果から[参考語](guidance.py.cc.md)を選び、応答予算に含める。末尾に未確認の続きがあり得るときは確認範囲の語だけを出す。
 
 - 同じ文面でも発案者ごとに案を分ける。引用や言及から発案者と採否を補わない。
 - 案、目的、問いの文中では全角空白（U+3000）をそのまま保つ。前後の空白、制御文字、識別子内の全角空白は拒否する。引用を照合するときも全角と半角の空白を区別する。

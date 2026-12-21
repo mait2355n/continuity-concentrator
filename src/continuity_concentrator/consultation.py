@@ -139,8 +139,10 @@ def consultation_response(arguments: dict) -> dict:
     operation = "resume_consultation"
     try:
         required = {"project_id", "topic_id", "document"}
-        if not required <= arguments.keys() <= required | {"max_bytes"}:
-            raise ContinuityError("invalid_argument", "Supply project_id, topic_id, document and optionally max_bytes.")
+        if not required <= arguments.keys() <= required | {"max_bytes", "guide"}:
+            raise ContinuityError("invalid_argument", "Supply project_id, topic_id, document and optional max_bytes or guide.")
+        if type(arguments.get("guide", False)) is not bool:
+            raise ContinuityError("invalid_argument", "guide must be boolean.")
         limit = integer(arguments.get("max_bytes", DEFAULT_BUDGET), "max_bytes", 512, MAX_BUDGET)
         document = arguments["document"]
         if not isinstance(document, (str, dict)):
@@ -148,6 +150,9 @@ def consultation_response(arguments: dict) -> dict:
         text = document if isinstance(document, str) else canonical_json(document)
         _require(len(text.encode("utf-8")) <= 16 * 1024 * 1024, "Input exceeds 16 MiB.")
         result = resume_consultation(text, arguments["project_id"], arguments["topic_id"])
+        if arguments.get("guide"):
+            from .guidance import for_consultation
+            result["guidance"] = for_consultation(result)
         response = envelope(operation, result)
         size = json_bytes(response)
         if size > limit:

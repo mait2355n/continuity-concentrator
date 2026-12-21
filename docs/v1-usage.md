@@ -9,7 +9,7 @@
 Python 3.11 以上が必要。配布された wheel を、実際のファイルの絶対パスで指定する。
 
 ```sh
-uv tool install /absolute/path/to/continuity_concentrator-0.2.0-py3-none-any.whl
+uv tool install /absolute/path/to/continuity_concentrator-0.3.0-py3-none-any.whl
 continuity-concentrator --help
 continuity-concentrator-mcp --help
 ```
@@ -30,6 +30,8 @@ continuity-concentrator projects
 ```
 
 一つの台帳へ複数プロジェクトを登録できる。プロジェクト ID は検索境界、`root` は原資料の読取境界だ。`scope` は記録の分類で、ファイルアクセス権ではない。
+
+引継ぎに参考語を添えるときは `bundle --guide` を使う。[共通語彙の案内](guidance.md)は原文、制約、未決の事項と別に返る。
 
 ## 文章を先に残す
 

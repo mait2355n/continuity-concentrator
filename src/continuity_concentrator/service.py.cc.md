@@ -2,7 +2,7 @@
 schema_version: continuity-code-note/v1
 entity_id: 29c0b37a-600b-493e-b5b3-24057dbc2345
 source: service.py
-source_sha256: 402c1069391bab78c794b9e5923f42761a8f40642982ad7c712238aee56cd4a4
+source_sha256: f944586c1db561a7e66c945a1db3408e88befa3b5dbe2d72636984ad714b5d61
 status: inferred
 ---
 
@@ -27,6 +27,8 @@ status: inferred
 |`invoke` / `envelope` / `_measure_budget`|公開操作集合・署名・例外包と、成功応答全体の正規JSON計量|
 
 ## 入出力
+
+`guide` は台帳に触れる前に[文脈からの選択](guidance.py.cc.md)へ渡す。`bundle` の `guide` が真なら、通常の選択が終わってから参考欄を加え、応答全体の予算を再計量する。不足時に記録を減らして再選択しない。
 
 `note` は原文と任意の作者・見出し・範囲を受け取り、毎回新しい下書きを作る。`dependents` は起点の識別子を確かめ、一案件の最新版一覧を[参照元の検索](dependents.py.cc.md)へ渡す。通常の `bundle` の選択は拡げない。
 

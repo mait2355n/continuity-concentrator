@@ -12,6 +12,8 @@ continuity-concentrator resume-consultation --project demo --topic map --file ex
 
 以前に出た「井戸」は発案者も今の扱いも不明で、`data["以前の案・現状未確認"]` に分かれる。元の発言は各案の `発言` と `data.evidence.events` の `id` で辿れる。引用した編集者に水車の案を帰属させたり、採用と見なしたりしない。現在も比較中と確認できた案は、発案者が不明でも「発案者」を「未確認」として比較に残せる。
 
+`--guide` を加えると、[共通語彙の案内](guidance.md)が `data.guidance` に付く。未決の問いや比較中の案は変わらない。
+
 ## MCP から再開する
 
 `continuity_query` に `operation: "resume_consultation"` と下の引数を渡す。`document` は JSON オブジェクトかその本文。ファイル名から資料を読み込むことはない。台帳を用意せずに試すときは、CLI の `continuity-concentrator demo` で同梱例の結果と比べられる。

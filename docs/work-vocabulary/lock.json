@@ -1,0 +1,9 @@
+{
+  "repository": "https://github.com/mait2355n/work-vocabulary",
+  "commit": "a95669c45a7cd3ae98d06d5d4b5ce05d5ad60a98",
+  "version": "0.2.0",
+  "sha256": {
+    "catalog.json": "8162d6a3b59893f7c9b567b5f593309ba449b92e1ef9726eabaa8a96c21f4fc4",
+    "examples.json": "a148da08471363f0be39ebd6f1105e9ee387886c6876e9e20796e9215ddf5214"
+  }
+}

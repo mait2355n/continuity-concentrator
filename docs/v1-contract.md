@@ -1,6 +1,6 @@
 # Continuity v1 contract
 
-Implementation contract for 0.2.0. Requirements: `v1-plan.md` CC-01–13.
+Implementation contract for 0.3.0. Requirements: `v1-plan.md` CC-01–13.
 This contract defines the new operational register. Legacy v0 remains a separate compatibility surface.
 
 Repository profile: schema_version `continuity-public-profile/v1`; repository_id `continuity-concentrator`; public_surfaces are local CLI, MCP stdio and SQLite-backed records; commands are the operations in this contract; output_shapes are `continuity-result/v1`, `continuity-bundle/v1`, `continuity-record/v1`, `continuity-source-changes/v1` and `continuity-register-backup/v1`. Exception boundary: legacy v0 commands retain their own envelopes and example-only indexing. Non-goals: global conventions for other projects, arbitrary file access, external service integration, and automatic human acceptance.
@@ -108,6 +108,16 @@ Optional depth is an integer from 1 to 1000. `frontier` lists boundary nodes wit
 `resume-consultation --project ID --topic ID --file JSON [--max-bytes N]` takes one explicitly selected JSON file or stdin (`-`) up to 16 MiB. The equivalent MCP read operation is `continuity_query` with `operation="resume_consultation"` and `arguments` containing `project_id`, `topic_id`, `document` (object or JSON text) and optional `max_bytes`. Neither path uses a register. The [input and example](consultation.md) describe the ordered statements, their scope, correction and decision targets, and the owner's final open question.
 
 The standard `continuity-result/v1` envelope has operation `resume_consultation`. On success, `data.successor` contains only the purpose, open question and current options when the caller declares the end verified. Otherwise it is empty. `data["以前の案・現状未確認"]` contains any historical options. `data.evidence` identifies the supplied source, participants, endpoint, statements and actions. The standard response budget applies. Contradictory references or incomplete statements fail with `invalid_consultation` and no partial view. The caller remains responsible for attribution, coverage and interpretation.
+
+## Optional vocabulary guidance
+
+`guide` takes exactly one of `text` (a passage of at most 65,536 Unicode code points) and `term` (a Japanese term or exact catalog key). Optional `limit` is an integer from 1 to 5, default 3. The usual whole-envelope `max_bytes` applies. It is available on MCP `continuity_query` without a store or via CLI `guide --text`, `--file` (plain UTF-8 or stdin with `-`), or `--term`. Only the CLI can open a file. A failed exact lookup reports `unknown_term`. A passage with no matching rule or term succeeds with an empty list.
+
+The result in `data` has `advisory_only: true`, `source` (repository, commit, version) and `items`. Each item contains `key`, `term`, `meaning`, `example` and `limit` copied from the vocabulary. Here the item's `limit` is a caution about interpretation. `field` locates the input or returned context used for selection, `reason` explains the match, and an optional `case` names a worked example. These aids do not change a declaration, confer permission or supply evidence.
+
+With `guide=true`, `bundle` and `resume_consultation` append this object as `data.guidance` with up to three entries. The default is false. The CLI switch is `--guide`, also available on `demo`. The selected record set, disclosure metadata, statement history and current options are unchanged. Selection for a bundle uses structural conflicts and dependency changes, the task, query and visible non-stale record surfaces. In a consultation only current options, their explicit attribution status, question and purpose inform the guide. An unverified tail yields only the coverage reminder. The standard byte limit includes guidance. An oversized response fails with `budget_too_small`. The caller can retry without guidance.
+
+The [pinned vocabulary](work-vocabulary/README.md) uses local JSON from a reviewed Git revision. Missing or inconsistent assets cause `vocabulary_unavailable` only when requested. No lookup reads raw conversation history, contacts a network service or updates a register.
 
 ## Verification and remaining authority
 

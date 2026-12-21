@@ -1,6 +1,6 @@
 {
   "name": "continuity-concentrator",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Local continuity register with versioned evidence, bounded recovery bundles, and a capture/resume workflow.",
   "author": {
     "name": "mait"
@@ -8,7 +8,7 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "Continuity Concentrator",
-    "shortDescription": "Recover long-lived project context before agent work.",
+    "shortDescription": "Resume with sources and optional vocabulary guidance.",
     "longDescription": "Capture selected local project material, preserve revisions and evidence, resume with bounded context, and carry unresolved work into the next session. Requires the installed continuity-concentrator Python package; no cloud service or account is used.",
     "developerName": "mait",
     "category": "Developer Tools",
