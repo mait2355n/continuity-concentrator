@@ -2,7 +2,7 @@
 schema_version: continuity-code-note/v1
 entity_id: f263f1b0-a7e9-4f0a-86b5-5c58cd0a24f3
 source: mcp_server.py
-source_sha256: ff497a83d8f10c7369354b318c410d2e6606b376a506867d3b345e1e5e6c66a8
+source_sha256: 74750ecbd34aa29ff8876b0847be147dbcc9fc2aca8ae1770fcc7a30d5aaad25
 status: inferred
 ---
 
@@ -18,7 +18,9 @@ status: inferred
 
 ## 入出力
 
-v1工具はoperation文字列とarguments辞書を受ける。読取工具へ書込操作を渡す等の違いはoperation_not_allowed、store未設定はstore_not_configuredで返す。許可された要求は `continuity-result/v1` の同じ包になる。
+`--version` でパッケージ版を表示して終了する。`continuity_query` の `resume_consultation` は保存先に依存しない。`project_id`、`topic_id`、`document` と任意の `max_bytes` を受け、[発言の照合](consultation.py.cc.md)へ渡す。ファイル名や保存先は受け付けない。
+
+v1工具はoperation文字列とarguments辞書を受ける。読取工具へ書込操作を渡す等の違いはoperation_not_allowed、台帳操作でのstore未設定はstore_not_configuredで返す。許可された要求は `continuity-result/v1` の同じ包になる。
 
 隣接文書を読むcode_note_readはcontinuity_query、作成するcode_note_initと台帳へ同期するcode_note_syncはcontinuity_writeに属する。三操作はproject_id/pathを受け、readは任意max_bytes、syncはexpected_revisionとexpected_note_sha256/expected_source_sha256を加える。syncの期待改版0は新規の同一性を表す。
 

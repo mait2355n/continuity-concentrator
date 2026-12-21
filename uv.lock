@@ -141,7 +141,7 @@ wheels = [
 
 [[package]]
 name = "continuity-concentrator"
-version = "0.1.0"
+version = "0.2.0"
 source = { editable = "." }
 dependencies = [
     { name = "jsonschema" },
@@ -149,21 +149,12 @@ dependencies = [
     { name = "pyyaml" },
 ]
 
-[package.optional-dependencies]
-test = [
-    { name = "jsonschema" },
-    { name = "pyyaml" },
-]
-
 [package.metadata]
 requires-dist = [
     { name = "jsonschema", specifier = ">=4.23.0" },
-    { name = "jsonschema", marker = "extra == 'test'", specifier = ">=4.23.0" },
     { name = "mcp", specifier = ">=1.12.0,<2" },
     { name = "pyyaml", specifier = ">=6.0.2" },
-    { name = "pyyaml", marker = "extra == 'test'", specifier = ">=6.0.2" },
 ]
-provides-extras = ["test"]
 
 [[package]]
 name = "cryptography"

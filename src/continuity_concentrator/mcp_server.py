@@ -7,6 +7,7 @@ from typing import Any
 
 from mcp.server.fastmcp import FastMCP
 
+from continuity_concentrator import __version__
 from continuity_concentrator.bundle import build_continuity_bundle_response
 from continuity_concentrator.reference_resolver import build_reference_resolution_response
 
@@ -14,7 +15,7 @@ from continuity_concentrator.reference_resolver import build_reference_resolutio
 mcp = FastMCP("continuity-concentrator", json_response=True)
 
 _store: str | None = os.environ.get("CONTINUITY_STORE")
-READ_OPERATIONS = {"projects", "search", "source_changes", "bundle", "resolve", "read", "history", "check", "export", "code_note_read"}
+READ_OPERATIONS = {"resume_consultation", "projects", "search", "source_changes", "bundle", "resolve", "read", "history", "check", "export", "code_note_read"}
 WRITE_OPERATIONS = {"init", "project_add", "capture", "update", "ingest", "restore", "relocate", "migrate_v0", "code_note_init", "code_note_sync"}
 
 
@@ -24,6 +25,10 @@ def _operational_call(operation: str, arguments: dict[str, Any], *, write: bool)
     operation = operation.replace("-", "_")
     if operation not in allowed:
         return envelope(operation, error={"code": "operation_not_allowed", "message": "Use the matching read or write tool.", "detail": {"allowed": sorted(allowed)}, "hint": "Choose an advertised operation."})
+    if operation == "resume_consultation":
+        # No file or store selection through a consultation payload.
+        from .consultation import consultation_response
+        return consultation_response(arguments)
     if not _store:
         return envelope(operation, error={"code": "store_not_configured", "message": "The v1 server must be bound to an explicit store at startup.", "detail": {}, "hint": "Start with --store DIRECTORY or CONTINUITY_STORE."})
     return invoke(_store, operation, arguments)
@@ -33,7 +38,10 @@ def _operational_call(operation: str, arguments: dict[str, Any], *, write: bool)
 def continuity_query(operation: str, arguments: dict[str, Any]) -> dict[str, Any]:
     """v1 reads: projects, search, source_changes, bundle, resolve, read, history, check, export, code_note_read.
 
-    Most require project_id. bundle takes task, optional refs/query/scope,
+    resume_consultation takes project_id, topic_id and document (a JSON
+    object or its literal JSON text), optional max_bytes. No file or store.
+    An unverified tail yields no current options. This never adopts an idea.
+    Most other operations require project_id. bundle takes task, optional refs/query/scope,
     required_kinds, max_bytes. read takes ref and optional evidence_index,
     start_line/line_count/revision. Resolve takes refs and optional fields.
     search view=index returns compact candidates with unchanged lexical ranking.
@@ -85,6 +93,7 @@ def resolve_references(request: dict[str, Any]) -> dict[str, object]:
 def main() -> None:
     global _store
     parser = argparse.ArgumentParser(prog="continuity-concentrator-mcp")
+    parser.add_argument("--version", action="version", version="%(prog)s " + __version__)
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--store", default=os.environ.get("CONTINUITY_STORE"))
     group.add_argument("--user-store", action="store_true", help="bind to CONTINUITY_STORE or the explicit plugin default ~/.local/share/continuity-concentrator")

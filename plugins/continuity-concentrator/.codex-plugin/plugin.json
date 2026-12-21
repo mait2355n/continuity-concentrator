@@ -1,6 +1,6 @@
 {
   "name": "continuity-concentrator",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Local continuity register with versioned evidence, bounded recovery bundles, and a capture/resume workflow.",
   "author": {
     "name": "mait"
