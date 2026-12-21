@@ -2,7 +2,7 @@
 schema_version: continuity-code-note/v1
 entity_id: a0d24af5-c2a6-4511-8f3f-22bc1d3b3a31
 source: __init__.py
-source_sha256: 750fc58ecd66da42378e4d42bf651cb8c1e83e9e35bdc910e3e27a5da5cd6419
+source_sha256: b60e91f4ef51a2307f95542285879eb9c53de20eb2d0896875b101bad5f329de
 status: inferred
 ---
 
@@ -14,7 +14,7 @@ status: inferred
 
 ## 構成
 
-`__version__` は現在 `0.1.0`。`__all__` は `__version__` だけを列挙する。関数・型・他モジュールへのimportはない。
+`__version__` は現在 `0.2.0`。`__all__` は `__version__` だけを列挙する。関数・型・他モジュールへのimportはない。
 
 ## 入出力
 

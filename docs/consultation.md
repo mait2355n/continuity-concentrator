@@ -12,6 +12,18 @@ continuity-concentrator resume-consultation --project demo --topic map --file ex
 
 以前に出た「井戸」は発案者も今の扱いも不明で、`data["以前の案・現状未確認"]` に分かれる。元の発言は各案の `発言` と `data.evidence.events` の `id` で辿れる。引用した編集者に水車の案を帰属させたり、採用と見なしたりしない。現在も比較中と確認できた案は、発案者が不明でも「発案者」を「未確認」として比較に残せる。
 
+## MCP から再開する
+
+`continuity_query` に `operation: "resume_consultation"` と下の引数を渡す。`document` は JSON オブジェクトかその本文。ファイル名から資料を読み込むことはない。台帳を用意せずに試すときは、CLI の `continuity-concentrator demo` で同梱例の結果と比べられる。
+
+| 引数 | 値 |
+| --- | --- |
+| `project_id`、`topic_id` | 文書の案件と話題。例では `demo` と `map` |
+| `document` | [発言記録](../examples/consultation.json)の内容 |
+| `max_bytes` | 成功応答全体の予算。既定は32768バイト |
+
+発言の役割をまだ決めたくなければ、[本文だけを残す](notes-and-uses.md)こともできる。
+
 ## 入力を用意する
 
 一つの案件と話題について、出所と発言を確認した人かエージェントが UTF-8 の JSON を作る。`--file -` で標準入力も使える。このコマンドの標準入力と標準出力は、Python の文字コード設定にかかわらず UTF-8 を使う。入力に不正なバイト列があれば `input_or_output_error` を返す。CLI は会話の自動取得、自然文からの役割判定、台帳の読書きを行わない。

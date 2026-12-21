@@ -314,6 +314,13 @@ def _load_example_index(include: set[str]) -> dict[str, Any]:
 
     for family in sorted(include & EXAMPLE_DIR_BY_FAMILY.keys()):
         family_dir = EXAMPLE_DIR_BY_FAMILY[family]
+        if EXAMPLES_DIR.is_symlink() or family_dir.is_symlink():
+            raise ContinuitySelectionError(
+                code="source_scope_violation",
+                message="An included source family is not a canonical regular directory.",
+                detail={"source_family": family, "source_ref": _display_path(family_dir)},
+                hint="Use the regular examples tree inside the active source checkout.",
+            )
         for path in sorted(family_dir.glob("*.yaml")):
             _validate_included_source_path(path, family_dir)
             data = _load_yaml(path)

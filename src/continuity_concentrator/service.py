@@ -12,6 +12,7 @@ import re
 from pathlib import Path
 from typing import Any
 
+from .dependents import registered_uses
 from .records import CORE_FIELDS, ContinuityError, canonical_json, identity, json_bytes, utc_now
 from .register import Register
 from .sources import check_evidence, discover_sources, read_excerpt, snapshot_source
@@ -144,6 +145,22 @@ class ContinuityService:
         return sync_note(self, project_id, path, expected_revision,
                          expected_note_sha256, expected_source_sha256)
 
+    def note(self, project_id: str, text: str, author: str = "unspecified",
+             label: str = "メモ", scope: str = "") -> dict:
+        """Save the supplied text verbatim. A note has no implied next action."""
+        if not isinstance(text, str) or not text.strip():
+            fail("invalid_argument", "text must contain non-whitespace characters.")
+        record = {
+            "kind": "note", "status": "draft", "author": author, "label": label,
+            "scope": scope, "body": text,
+            "record_surface": {
+                "context": "作成時の原文（冒頭240字まで）",
+                "current_state": text[:240] if text[:240].strip() else "（本文を参照）",
+                "action": "指定なし", "detail_refs": [],
+            },
+        }
+        return {"record": self._surface(self.register.put(record, project_id=project_id))}
+
     def capture(self, project_id: str, record: dict | list[dict],
                 expected_revision: int | None = None, expected_revisions: dict | None = None,
                 refresh_evidence: bool = False, refresh_relations: bool = False) -> dict:
@@ -220,18 +237,21 @@ class ContinuityService:
             not isinstance(e, dict) or not isinstance(e.get("path"), str) for e in evidence
         ):
             fail("invalid_argument", "evidence must contain at most 100 objects with paths.")
+        before_commit = None
         if refresh_evidence:
             paths = {e["path"] for e in evidence}
             if (not isinstance(expected_source_hashes, dict) or set(expected_source_hashes) != paths
                     or any(not isinstance(h, str) or re.fullmatch(r"[0-9a-f]{64}", h) is None
                            for h in expected_source_hashes.values())):
                 fail("invalid_argument", "Refreshing requires an observed SHA256 for exactly every post-patch evidence path.")
+            source_hashes = dict(expected_source_hashes)
+            observed_root = project["root"]
             snapshots = {}
             for path in sorted(paths):
                 snapshot = snapshot_source(self._live_root(project), path)
-                if snapshot["sha256"] != expected_source_hashes[path]:
+                if snapshot["sha256"] != source_hashes[path]:
                     fail("source_changed", "Source changed since observation; inspect its new difference before refreshing.",
-                         path=path, expected_sha256=expected_source_hashes[path], current_sha256=snapshot["sha256"])
+                         path=path, expected_sha256=source_hashes[path], current_sha256=snapshot["sha256"])
                 snapshots[path] = snapshot
             old = {}
             for entry in previous["evidence"]:
@@ -246,6 +266,21 @@ class ContinuityService:
                 else:
                     refreshed.append(copy.deepcopy(old.get((entry["path"], snapshot["sha256"]), snapshot)))
             item["evidence"] = refreshed
+
+            def before_commit(connection):
+                current_project = self.register._project(connection, project_id)
+                if current_project["root"] != observed_root:
+                    fail("source_changed", "The project root changed after the source observations.",
+                         project_id=project_id, expected_root=observed_root, current_root=current_project["root"])
+                for path, expected in sorted(source_hashes.items()):
+                    try:
+                        current = snapshot_source(self._live_root(current_project), path)
+                    except ContinuityError as error:
+                        raise ContinuityError("source_changed", "A source became unavailable after its observation.",
+                                              {"path": path, "cause": error.code}) from error
+                    if current["sha256"] != expected:
+                        fail("source_changed", "Source changed before the reviewed update could commit.",
+                             path=path, expected_sha256=expected, current_sha256=current["sha256"])
         elif expected_source_hashes is not None:
             fail("invalid_argument", "expected_source_hashes requires refresh_evidence=true.")
         if "relations" in patch and (not isinstance(patch["relations"], list) or any(
@@ -253,7 +288,8 @@ class ContinuityService:
             fail("invalid_argument", "Patched relations require an explicit observed revision or null for unresolved.")
         # Register normalization rejects incomplete snapshots. Unlike capture,
         # update never silently snapshots sources or pins relation revisions.
-        stored = self.register.put(item, project_id=project_id, expected_revision=expected_revision)
+        stored = self.register.put(item, project_id=project_id, expected_revision=expected_revision,
+                                   _before_commit=before_commit)
         return {"record": self._surface(stored)}
 
     def source_changes(self, project_id: str, refs: list[str], paths: list[str] | None = None,
@@ -414,6 +450,17 @@ class ContinuityService:
             fail("reference_not_found", "Reference is absent from the selected project.", ref=ref)
         return rid
 
+    def dependents(self, project_id: str, ref: str, depth: int | None = None,
+                   max_bytes: int = DEFAULT_BUDGET) -> dict:
+        """Trace recorded uses without broadening the context of a normal bundle."""
+        integer(max_bytes, "max_bytes", 512, MAX_BUDGET)
+        if depth is not None:
+            integer(depth, "depth", 1, 1000)
+        # Resolve identity first. All versions and links come from one subsequent
+        # list_records read, including the root's possibly newer revision.
+        root = self.register.get(_read_ref(ref), project_id=project_id)["entity_id"]
+        return registered_uses(self.register.list_records(project_id), root, depth)
+
     def bundle(self, project_id: str, task: str, query: str = "", scope: str = "",
                refs: list[str] | None = None, required_kinds: list[str] | None = None,
                max_bytes: int = DEFAULT_BUDGET) -> dict:
@@ -452,40 +499,74 @@ class ContinuityService:
                 if record["kind"] == "debt" and record["status"] not in {"resolved", "superseded"}:
                     mandatory.add(rid)
         replacements: dict[str, list[str]] = {}
+        outdated_targets: dict[str, list[dict]] = {}
         inbound_conflicts: dict[str, list[str]] = {}
         for rid, record in index.items():
-            if record["status"] == "superseded":
-                continue
             for relation in record["relations"]:
                 target = identity(relation["ref"])
                 if relation["type"] == "supersedes":
+                    # Retiring a replacement does not erase its lineage: old
+                    # references still need that edge to reach later successors.
                     replacements.setdefault(target, []).append(rid)
-                if relation["type"] == "conflicts_with":
+                    prior, expected = index.get(target), relation.get("revision")
+                    if (prior and expected is not None and prior["revision"] != expected
+                            and prior["status"] != "superseded"):
+                        # A replacement of revision N does not decide what to
+                        # do with N+1. Keep both available for review.
+                        outdated_targets.setdefault(target, []).append({
+                            "type": "supersession_revision_changed", "source": rid,
+                            "target": target, "expected_revision": expected,
+                            "current_revision": prior["revision"],
+                        })
+                if relation["type"] == "conflicts_with" and record["status"] != "superseded":
                     inbound_conflicts.setdefault(target, []).append(rid)
         substitutions, replacement_conflicts = [], []
+        replacement_cache: dict[str, tuple[list[str], int]] = {}
+        cyclic_replacements: set[str] = set()
+        replacement_expansions = 0
 
         def replacement_targets(rid: str, trail: tuple[str, ...] = ()) -> list[str]:
+            nonlocal replacement_expansions
             if rid in trail:
+                # A cycle depends on the current path. Neither it nor an
+                # ancestor that reaches it can reuse a path-independent result.
+                cyclic_replacements.update(trail)
                 item = {"type": "supersession_cycle", "source": rid, "targets": list(trail)}
                 if item not in replacement_conflicts:
                     replacement_conflicts.append(item)
                 return [rid]
             if len(trail) >= 100:
                 fail("selection_limit_exceeded", "Supersession chain exceeds 100 records.")
+            if rid in replacement_cache:
+                targets, depth = replacement_cache[rid]
+                if len(trail) + depth >= 100:
+                    fail("selection_limit_exceeded", "Supersession chain exceeds 100 records.")
+                return targets
+            replacement_expansions += 1
+            if replacement_expansions > 10_000:
+                fail("selection_limit_exceeded", "Supersession graph exceeds 10000 uncached expansions.")
             successors = sorted(set(replacements.get(rid, [])))
             if not successors:
+                replacement_cache[rid] = ([rid], 0)
                 return [rid]
             if len(successors) > 1:
                 item = {"type": "ambiguous_replacement", "source": rid, "targets": successors}
                 if item not in replacement_conflicts:
                     replacement_conflicts.append(item)
-            targets = [rid] if len(successors) > 1 else []
+            for mismatch in outdated_targets.get(rid, ()):
+                if mismatch not in replacement_conflicts:
+                    replacement_conflicts.append(mismatch)
+            targets = [rid] if len(successors) > 1 or rid in outdated_targets else []
             for successor in successors:
                 item = {"from": rid, "to": successor, "reason": "declared_supersedes"}
                 if item not in substitutions:
                     substitutions.append(item)
                 targets.extend(replacement_targets(successor, trail + (rid,)))
-            return sorted(set(targets))
+            targets = sorted(set(targets))
+            if rid not in cyclic_replacements:
+                depth = max(replacement_cache[successor][1] + 1 for successor in successors)
+                replacement_cache[rid] = (targets, depth)
+            return targets
 
         roots, root_mandatory = reasons, mandatory
         reasons, mandatory = {}, set()
@@ -692,10 +773,23 @@ class ContinuityService:
         if stored_source:
             return self._stored_excerpt(record, record["evidence"][evidence_index]["text"], start_line, line_count, max_bytes,
                                         evidence=record["evidence"][evidence_index])
-        excerpt = read_excerpt(self._live_root(self.register.project(project_id)), record["evidence"][evidence_index],
-                               start_line=start_line, line_count=line_count,
-                               max_bytes=max(1, max_bytes - 512), allow_changed=allow_changed)
-        return {"ref": record["entity_id"], "revision": record["revision"], "source": excerpt}
+        # The adapter budgets its own JSON object. Subtract only the bytes
+        # outside that object, including the actual UUID and revision.
+        data = {"ref": record["entity_id"], "revision": record["revision"], "source": None}
+        overhead = json_bytes(envelope("read", data)) - json_bytes(None)
+        try:
+            data["source"] = read_excerpt(
+                self._live_root(self.register.project(project_id)), record["evidence"][evidence_index],
+                start_line=start_line, line_count=line_count,
+                max_bytes=max_bytes - overhead, allow_changed=allow_changed,
+            )
+        except ContinuityError as exc:
+            if exc.code != "budget_insufficient":
+                raise
+            detail = {**exc.detail, "max_bytes": max_bytes,
+                      "required_bytes": exc.detail["required_bytes"] + overhead}
+            raise ContinuityError(exc.code, str(exc), detail, exc.hint) from exc
+        return data
 
     @staticmethod
     def _stored_excerpt(record: dict, text: str, start_line: int, line_count: int,
@@ -780,9 +874,9 @@ class ContinuityService:
         return {"record": self._surface(updated), "old_path": old_path, "new_path": source["path"]}
 
 
-OPERATIONS = {"init", "project_add", "projects", "capture", "update", "ingest", "search", "source_changes", "bundle", "resolve", "read", "history", "check", "export", "restore", "relocate", "migrate_v0",
+OPERATIONS = {"dependents", "note", "init", "project_add", "projects", "capture", "update", "ingest", "search", "source_changes", "bundle", "resolve", "read", "history", "check", "export", "restore", "relocate", "migrate_v0",
               "code_note_init", "code_note_read", "code_note_sync"}
-BUDGETED = {"search", "source_changes", "bundle", "resolve", "read", "history", "code_note_read"}
+BUDGETED = {"dependents", "search", "source_changes", "bundle", "resolve", "read", "history", "code_note_read"}
 
 
 def _measure_budget(operation: str, data: dict) -> int:

@@ -108,19 +108,33 @@ def _file_reference(ref: Any) -> bool:
     return "/" in ref or Path(ref).suffix.lower() in {".md", ".json", ".yaml", ".yml", ".py", ".toml", ".txt"}
 
 
-def _detail_refs(payload: dict) -> list[str]:
+def _detail_refs(payload: dict) -> tuple[list[str], list[str]]:
+    """Retain every reference while separately selecting local file evidence."""
     refs = list(payload.get("detail_refs", []))
     refs += payload.get("record_surface", {}).get("detail_refs", [])
     refs += payload.get("evidence_refs", [])
     refs += payload.get("basis", [])
+    declared_kinds: dict[str, set[str]] = {}
     for item in payload.get("evidence", []):
         ref = item.get("ref", item.get("evidence_source"))
         if isinstance(ref, str):
             refs.append(ref)
+            kind = item.get("type", item.get("evidence_kind"))
+            if isinstance(kind, str):
+                declared_kinds.setdefault(ref, set()).add(kind)
     for item in payload.get("attachments", []):
-        if item.get("kind") != "command":
-            refs.append(item["ref"])
-    return list(dict.fromkeys(refs))
+        refs.append(item["ref"])
+        declared_kinds.setdefault(item["ref"], set()).add(item["kind"])
+    details = list(dict.fromkeys(refs))
+    file_refs = []
+    for ref in details:
+        kinds = declared_kinds.get(ref, set())
+        # Explicit file declarations survive suffixless paths. Commands and URLs
+        # remain references even when duplicated in an untyped detail_refs list.
+        # Other legacy kinds keep the existing path heuristic for compatibility.
+        if "file" in kinds or (not kinds.intersection({"command", "url"}) and _file_reference(ref)):
+            file_refs.append(ref)
+    return details, file_refs
 
 
 def _references(payload: dict) -> list[tuple[str, str]]:
@@ -289,12 +303,11 @@ def migrate_v0(register: Register, project_id: str, patterns: list[str], *, scop
         label = payload.get("subject", {}).get("name", payload.get("title", payload.get("summary", old_id)))
         # Scope objects such as Atlas scope are retained in body; they are not v1 scope strings.
         original_scope = payload.get("subject", {}).get("scope", payload.get("scope"))
-        details = _detail_refs(payload)
+        details, file_refs = _detail_refs(payload)
         surface["detail_refs"] = list(dict.fromkeys(surface["detail_refs"] + details + [entry["source"]]))
         evidence = [snapshot(entry["source"])]
-        for ref in details:
-            if _file_reference(ref):
-                evidence.append(snapshot(ref))
+        for ref in file_refs:
+            evidence.append(snapshot(ref))
         evidence = list({item["path"]: item for item in evidence}.values())
         if previous is not None:
             old_evidence = {item["path"]: item for item in previous["evidence"]}

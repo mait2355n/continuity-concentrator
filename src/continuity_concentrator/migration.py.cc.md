@@ -2,7 +2,7 @@
 schema_version: continuity-code-note/v1
 entity_id: d54448f5-211f-4aab-8eec-f2392aed7707
 source: migration.py
-source_sha256: de251b942eac79019500877d9a3e324163a6cdc53665fad0b6046672ab3d621e
+source_sha256: a22497f07d287b989b59ef0e01899d11c8ea923083197825d7031e42dec14b08
 status: inferred
 ---
 
@@ -23,6 +23,8 @@ status: inferred
 bodyには旧container全文とmigration marker、evidenceには原資料と読めた根拠snapshotを保持する。結果は旧idから新UUIDへのmapping、create/update/unchanged件数、除外・未解決を返す。dry_runでも探索・読取・検査・投影を行うが台帳へは保存しない。
 
 ## 守る条件
+
+明示された `file` の根拠は、拡張子のないファイルも保存する。命令や URL として明示した参照は、資料への案内に残すだけでファイルとして開かない。
 
 - 同じ旧id又は衝突する新UUIDを複数入力で定義したら拒む。既存UUIDのproject・origin・markerが違う場合も上書きしない。
 - 旧投影のdigestと保存記録が違えばmigration_record_modifiedで停止する。再実行で必要なrelation資料を落とした場合も拒む。

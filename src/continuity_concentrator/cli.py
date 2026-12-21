@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import stat
 import sys
 from pathlib import Path
 from typing import Any
@@ -9,6 +11,7 @@ from typing import Any
 import yaml
 from jsonschema import Draft202012Validator
 
+from continuity_concentrator import __version__
 from continuity_concentrator.paths import PROJECT_ROOT, SCHEMAS_DIR
 from continuity_concentrator.v1_cli import V1_COMMANDS, add_parsers
 
@@ -58,6 +61,7 @@ NAMING_CONTRACT: dict[str, Any] = {
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="continuity-concentrator")
+    parser.add_argument("--version", action="version", version="%(prog)s " + __version__)
     subparsers = parser.add_subparsers(dest="command", required=True)
     add_parsers(subparsers)
 
@@ -143,7 +147,7 @@ def main(argv: list[str] | None = None) -> int:
             if isinstance(data, dict) and data.get("resolution_status") == "complete":
                 return 0
             return 3
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, yaml.YAMLError, RecursionError) as error:
         print(
             json.dumps(
                 {
@@ -169,6 +173,9 @@ def main(argv: list[str] | None = None) -> int:
 def create_folios_from_batch(batch_path: Path, output_dir: Path, *, force: bool = False) -> dict[str, Any]:
     batch = load_yaml_mapping(batch_path)
     validate_mapping(batch, BATCH_SCHEMA)
+    slugs = [target["slug"] for target in batch["targets"]]
+    if len(set(slugs)) != len(slugs):
+        raise ValueError("duplicate target slug; each folio needs a distinct output filename")
     source_batch_ref = display_ref(batch_path)
     atlas, folios = build_atlas_and_folios(batch, source_batch_ref=source_batch_ref)
     validate_mapping(atlas, ATLAS_SCHEMA)
@@ -177,19 +184,42 @@ def create_folios_from_batch(batch_path: Path, output_dir: Path, *, force: bool 
 
     atlas_path = output_dir / "atlas.yaml"
     folio_dir = output_dir / "folios"
-    planned_paths = [atlas_path, *(folio_dir / folio["filename"] for folio in folios)]
-    existing = [path for path in planned_paths if path.exists()]
-    if existing and not force:
-        rendered = ", ".join(str(path) for path in existing)
-        raise ValueError(f"output files already exist; pass --force to overwrite: {rendered}")
+    output_dir.mkdir(parents=True, exist_ok=True)
+    # The explicitly selected root may be an alias. Resolve it once, then
+    # anchor descendant access to directory descriptors without following links.
+    directory_flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    root_fd = os.open(output_dir.resolve(strict=True), directory_flags)
+    folio_fd = None
+    try:
+        try:
+            os.mkdir("folios", dir_fd=root_fd)
+        except FileExistsError:
+            pass
+        folio_fd = os.open("folios", directory_flags, dir_fd=root_fd)
+        planned = [(atlas_path, root_fd), *((folio_dir / folio["filename"], folio_fd) for folio in folios)]
+        existing = []
+        for path, directory_fd in planned:
+            try:
+                entry = os.stat(path.name, dir_fd=directory_fd, follow_symlinks=False)
+            except FileNotFoundError:
+                continue
+            if not stat.S_ISREG(entry.st_mode):
+                raise ValueError(f"output must be a regular file, never a symlink: {path}")
+            existing.append(path)
+        if existing and not force:
+            rendered = ", ".join(str(path) for path in existing)
+            raise ValueError(f"output files already exist; pass --force to overwrite: {rendered}")
 
-    folio_dir.mkdir(parents=True, exist_ok=True)
-    write_yaml(atlas_path, atlas)
-    written = [str(atlas_path)]
-    for folio in folios:
-        path = folio_dir / folio["filename"]
-        write_yaml(path, folio["payload"])
-        written.append(str(path))
+        write_yaml(atlas_path, atlas, directory_fd=root_fd, force=force)
+        written = [str(atlas_path)]
+        for folio in folios:
+            path = folio_dir / folio["filename"]
+            write_yaml(path, folio["payload"], directory_fd=folio_fd, force=force)
+            written.append(str(path))
+    finally:
+        if folio_fd is not None:
+            os.close(folio_fd)
+        os.close(root_fd)
 
     return {
         "ok": True,
@@ -261,11 +291,28 @@ def validate_mapping(payload: dict[str, Any], schema_path: Path) -> None:
         raise ValueError(f"{schema_path.name} validation failed: {messages}")
 
 
-def write_yaml(path: Path, payload: dict[str, Any]) -> None:
-    path.write_text(
-        yaml.safe_dump(payload, sort_keys=False, allow_unicode=True),
-        encoding="utf-8",
-    )
+def write_yaml(path: Path, payload: dict[str, Any], *, directory_fd: int, force: bool) -> None:
+    text = yaml.safe_dump(payload, sort_keys=False, allow_unicode=True)
+    # O_EXCL makes non-overwrite effective at creation, not just at preflight.
+    # Delay truncation until the opened object is known to be a regular file.
+    flags = os.O_WRONLY | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK
+    if not force:
+        flags |= os.O_EXCL
+    descriptor = os.open(path.name, flags, 0o666, dir_fd=directory_fd)
+    try:
+        entry = os.fstat(descriptor)
+        if not stat.S_ISREG(entry.st_mode):
+            raise ValueError(f"output must be a regular file: {path}")
+        if force:
+            if entry.st_nlink > 1:
+                raise ValueError(f"refusing to overwrite a hardlinked output file: {path}")
+            os.ftruncate(descriptor, 0)
+        with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
+            descriptor = None
+            stream.write(text)
+    finally:
+        if descriptor is not None:
+            os.close(descriptor)
 
 
 def display_ref(path: Path) -> str:

@@ -53,7 +53,9 @@ def resume_consultation(text: str, project_id: str, topic_id: str) -> dict:
     """Replay explicit references in order. Text equality never identifies an idea."""
     try:
         document = json.loads(text, object_pairs_hook=_unique)
-    except (json.JSONDecodeError, RecursionError) as exc:
+    except ContinuityError:
+        raise
+    except (ValueError, RecursionError) as exc:
         raise ContinuityError("invalid_consultation", "Expected a single JSON object.") from exc
     _require(isinstance(document, dict) and set(document) == _HEADER
              and all(_text(document[k]) for k in _HEADER - {"events", "tail_verified"})
@@ -127,3 +129,34 @@ def resume_consultation(text: str, project_id: str, topic_id: str) -> dict:
     evidence["events"] = events[:-1] + [{key: ask[key] for key in ("id", "by", "scope", "act")}]
     return {"successor": successor, "以前の案・現状未確認": [display(ref) for ref in previous],
             "evidence": evidence}
+
+
+def consultation_response(arguments: dict) -> dict:
+    """Shared preview transport. Never open a path from the supplied data."""
+    from .records import canonical_json, json_bytes
+    from .service import DEFAULT_BUDGET, MAX_BUDGET, envelope, integer
+
+    operation = "resume_consultation"
+    try:
+        required = {"project_id", "topic_id", "document"}
+        if not required <= arguments.keys() <= required | {"max_bytes"}:
+            raise ContinuityError("invalid_argument", "Supply project_id, topic_id, document and optionally max_bytes.")
+        limit = integer(arguments.get("max_bytes", DEFAULT_BUDGET), "max_bytes", 512, MAX_BUDGET)
+        document = arguments["document"]
+        if not isinstance(document, (str, dict)):
+            raise ContinuityError("invalid_argument", "document must be a JSON object or JSON text.")
+        text = document if isinstance(document, str) else canonical_json(document)
+        _require(len(text.encode("utf-8")) <= 16 * 1024 * 1024, "Input exceeds 16 MiB.")
+        result = resume_consultation(text, arguments["project_id"], arguments["topic_id"])
+        response = envelope(operation, result)
+        size = json_bytes(response)
+        if size > limit:
+            raise ContinuityError("budget_too_small", "Consultation exceeds max_bytes.",
+                                  {"required_bytes": size, "max_bytes": limit}, "Increase max_bytes.")
+        return response
+    except ContinuityError as exc:
+        return envelope(operation, error={"code": exc.code, "message": str(exc),
+                                          "detail": exc.detail, "hint": exc.hint})
+    except (TypeError, ValueError, RecursionError):
+        return envelope(operation, error={"code": "invalid_consultation", "message": "Expected UTF-8 JSON.",
+                                          "detail": {}, "hint": "Check the supplied document."})

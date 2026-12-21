@@ -2,7 +2,7 @@
 schema_version: continuity-code-note/v1
 entity_id: 7f4243f5-c2a0-42fd-8bec-cd2101f7cd35
 source: register.py
-source_sha256: ca6b30b0dc92f7eebc621e3ab318f239b2f0aabb07290270126984004aba8423
+source_sha256: ad4eb1d14be28cefeb347d30090aa2c543d1689232cde62914d88814c4811d00
 status: inferred
 ---
 
@@ -31,6 +31,8 @@ status: inferred
 exportはstore_id、projects、project_history、全records改版を持つ `continuity-register-backup/v1` のdictを返す。出力ファイルは呼出側が保存する。importは初期化済みの空台帳だけに入り、backupのstore_idも復元する。原資料のファイル内容を移動・書換する操作はない。
 
 ## 守る条件
+
+根拠の更新時は、呼び出し側が指定した観測条件を SQLite の確定直前にも検査する。同内容の保存も対象に含み、検査で例外が出ればその取引を取り消す。作業場所の移設時は時計が戻っても、登録時刻や直前の移設時刻より前の時刻を履歴に書かない。
 
 - 改版一致を同内容判定より先に確認する。本文が同じでも古い期待改版による更新は拒む。
 - 同じUUIDは一つのprojectに属する。labelやpath、同一bytesを理由に別UUIDを自動結合しない。

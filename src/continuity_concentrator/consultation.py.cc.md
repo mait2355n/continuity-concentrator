@@ -2,7 +2,7 @@
 schema_version: continuity-code-note/v1
 entity_id: 5069470c-b938-4c97-a591-db5a8fb6a70d
 source: consultation.py
-source_sha256: d31a8639bc89bb030d6e458f31255b2b031bc26da428df28901d36367cddc308
+source_sha256: 3a1717fa36432681770385fb2f097885a52417cc1fa47c39fd24b1e795a1900a
 status: inferred
 ---
 
@@ -13,6 +13,8 @@ status: inferred
 [consultation.py](consultation.py) は一つの相談で誰が何を提案し、何を訂正・撤回・採否判断したかを、明示された発言順に照合する。台帳や会話履歴は取得しない。
 
 ## 構成
+
+`consultation_response` は CLI と MCP で共通の入口。指定された JSON と案件・話題を突き合わせ、応答の全体を UTF-8 バイト単位で計量する。入力オブジェクトを受けた場合は正規 JSON にしてから計量する。
 
 `_unique` が JSON の重複キーを拒み、`_event` が発言の働きに応じて欄を確認する。`resume_consultation` は初出の発言、各案の現行の発言、採用で閉じた論点を分け、末尾の問いに挙がった案を表示する。
 
@@ -29,11 +31,11 @@ JSON 文字列、案件 ID、話題 ID を受け取る。`successor` に目的�
 
 ## 依存・関連
 
-[CLI](v1_cli.py.cc.md) がファイル入力、応答の計量、終了値を扱う。案件 ID の形式と例外は[記録の契約](records.py.cc.md)に従う。[入力例と使い方](../../docs/consultation.md)に各発言の条件がある。
+[CLI](v1_cli.py.cc.md) はファイルや標準入力と終了値を扱う。[MCP](mcp_server.py.cc.md) は依頼に含めた JSON を渡す。案件 ID の形式と例外は[記録の契約](records.py.cc.md)に従う。[入力例と使い方](../../docs/consultation.md)に各発言の条件がある。
 
 ## 変更時の確認
 
-[試験](../../tests/test_consultation.py)で、同名の片方だけの撤回、訂正後の引用、本人の判断、別の論点、履歴の欠落を対照する。ファイルと標準入力で結果が変わらず、予算不足では途中の結果を返さないことを確かめる。
+[試験](https://github.com/mait2355n/repository-tests/blob/main/continuity-concentrator/tests/test_consultation.py)で、同名の片方だけの撤回、訂正後の引用、本人の判断、別の論点、履歴の欠落を対照する。ファイルと標準入力で結果が変わらず、予算不足では途中の結果を返さないことを確かめる。
 
 ## 未確認
 

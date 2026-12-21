@@ -2,7 +2,7 @@
 schema_version: continuity-code-note/v1
 entity_id: 51bb7fd6-5d55-48d2-ba64-9279b103e1eb
 source: cli.py
-source_sha256: 2a06231b0f7bc21b4d9ab2187d1828e63be45820d7fa110308777c03e5fcdc28
+source_sha256: f35ba0a83fb1060745b0d15d888ee09e6451527ba9b10c30123c95c43c11c6bf
 status: inferred
 ---
 
@@ -17,6 +17,8 @@ status: inferred
 `build_parser` がv1 parserを登録してから旧三コマンドを追加する。`main(argv)` は解析後にv1を先に委譲する。`NAMING_CONTRACT` はAtlas/Folioの名称定義。`create_folios_from_batch` は入力と生成物を検証してファイルを書き、`build_atlas_and_folios` は既存batchから図譜と継続箋のdictを作る。`load_yaml_mapping`、`validate_mapping`、`write_yaml`、`display_ref` が旧生成を補助する。
 
 ## 入出力
+
+`--version` でパッケージ版を返す。`demo` で同梱の相談例を試せる。`create-folios` は出力名の重複を事前に拒み、出力先の途中のリンクや他のファイルと実体を共有する上書き先を避ける。
 
 namesは名称JSONを標準出力へ返す。create-foliosはbatch YAMLとoutput-dirを受け、atlas.yamlとfolios配下の各 `.folio.yaml` を作り、書いたpathの一覧を返す。resolve-refsは旧識別子・表示名付き参照・短縮参照から、選択した欄・深さ・件数のv0結果を返す。
 
