@@ -9,7 +9,7 @@ import uuid
 from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any, Callable, Iterator
 
 from .records import (
     ContinuityError, METADATA_FIELDS, canonical_json, identity, normalize_record,
@@ -189,13 +189,16 @@ class Register:
         with self._connection() as connection:
             return self._project(connection, project_id)
 
-    def put(self, payload: dict, *, project_id: str, expected_revision: int | None = None) -> dict:
+    def put(self, payload: dict, *, project_id: str, expected_revision: int | None = None,
+            _before_commit: Callable[[sqlite3.Connection], None] | None = None) -> dict:
         record = normalize_record(payload, project_id)
         expectations = None if expected_revision is None else {record["entity_id"]: expected_revision}
-        return self.put_many([record], project_id=project_id, expected_revisions=expectations)[0]
+        return self.put_many([record], project_id=project_id, expected_revisions=expectations,
+                             _before_commit=_before_commit)[0]
 
     def put_many(self, payloads: list[dict], *, project_id: str,
-                 expected_revisions: dict[str, int] | None = None) -> list[dict]:
+                 expected_revisions: dict[str, int] | None = None,
+                 _before_commit: Callable[[sqlite3.Connection], None] | None = None) -> list[dict]:
         if not isinstance(payloads, list):
             raise ContinuityError("record_invalid", "Batch payload must be an array of records.")
         records = [normalize_record(payload, project_id) for payload in payloads]
@@ -247,6 +250,10 @@ class Register:
             latest = [_json(row[0]) for row in connection.execute(
                 "SELECT r.payload FROM records r WHERE r.revision=(SELECT MAX(x.revision) FROM records x WHERE x.entity_id=r.entity_id)")]
             self._check_source_locators(latest)
+            # Revalidate external observations under the write lock, including
+            # no-op writes. A failed check rolls back any inserted revisions.
+            if _before_commit is not None:
+                _before_commit(connection)
             return result
 
     @staticmethod
@@ -352,10 +359,16 @@ class Register:
                                       {"project_id": project_id, "expected_root": expected_root, "current_root": project["root"]})
             if project["root"] == root_text:
                 return project
-            sequence = connection.execute("SELECT COALESCE(MAX(sequence),0)+1 FROM project_history WHERE project_id=?",
-                                          (project_id,)).fetchone()[0]
+            previous = connection.execute(
+                "SELECT sequence,payload FROM project_history WHERE project_id=? ORDER BY sequence DESC LIMIT 1",
+                (project_id,)).fetchone()
+            sequence = previous["sequence"] + 1 if previous is not None else 1
+            previous_time = _json(previous["payload"])["relocated_at"] if previous is not None else project["created_at"]
+            now = utc_now()
+            if _time(now) < _time(previous_time):
+                now = previous_time
             move = {"project_id": project_id, "sequence": sequence, "old_root": project["root"],
-                    "new_root": root_text, "relocated_at": utc_now()}
+                    "new_root": root_text, "relocated_at": now}
             connection.execute("INSERT INTO project_history VALUES (?, ?, ?)", (project_id, sequence, canonical_json(move)))
             project["root"] = root_text
             connection.execute("UPDATE projects SET payload=? WHERE project_id=?", (canonical_json(project), project_id))

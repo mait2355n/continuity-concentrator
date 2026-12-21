@@ -2,7 +2,7 @@
 schema_version: continuity-code-note/v1
 entity_id: fab62c19-34f8-4a08-9614-b84c7b36ff43
 source: reference_resolver.py
-source_sha256: 2791163c083b97ffda218ac87959262c000e3ca7e4dbe9214311024f1d003882
+source_sha256: 635138f03df91ec0532d4a5e7198df92ece061b3cb12da97abf2eb3b8cd51edf
 status: inferred
 ---
 
@@ -25,6 +25,8 @@ status: inferred
 既定の欄はhandle・label・kind・status、深さ0、容器ごとの項目上限10、要求参照上限20。入れ子の物体・配列は型・件数・省略印を返し、深さを指定した場合だけ内容を下げる。source_dirsとhandle_builderの差替え引数は局所検証に使える。
 
 ## 守る条件
+
+参照先の循環で位置を解決できない場合も構造化した失敗を返す。非有限の数値を返す場合は JSON に収まる文字列にする。
 
 - 表示名単独からの検索は行わない。表示名付き参照の名前が現行と違っても、識別子が一意ならそれで解き、label_hint_mismatchを警告する。
 - 同じ識別子やhandleに複数候補があれば先頭を採らず、ambiguousとして返す。handleと旧識別子の構文が衝突した場合も曖昧さを残す。

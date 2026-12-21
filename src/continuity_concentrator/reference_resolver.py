@@ -557,7 +557,7 @@ def _field_value(record: ReferenceRecord, field: str) -> object:
 
 def _project_value(value: object, *, depth: int, item_limit: int) -> object:
     if value is None or isinstance(value, (str, int, float, bool)):
-        return value
+        return _json_safe(value)
     if isinstance(value, dict):
         keys = list(value)[:item_limit]
         projected: dict[str, object] = {
@@ -620,7 +620,7 @@ def _validate_source_path(path: Path, family_dir: Path) -> None:
         family_root = family_dir.resolve(strict=True)
         resolved = path.resolve(strict=True)
         resolved.relative_to(family_root)
-    except (OSError, ValueError) as error:
+    except (OSError, RuntimeError, ValueError) as error:
         raise ReferenceSourceError(
             code="source_scope_violation",
             message="A selected reference source escapes its canonical family directory.",
@@ -643,7 +643,7 @@ def _validate_default_family_root(family: str, family_dir: Path) -> None:
         examples_root = EXAMPLES_DIR.resolve(strict=True)
         resolved_family = family_dir.resolve(strict=True)
         resolved_family.relative_to(examples_root)
-    except (OSError, ValueError) as error:
+    except (OSError, RuntimeError, ValueError) as error:
         raise ReferenceSourceError(
             code="source_scope_violation",
             message="A selected default reference family escapes the source checkout.",
@@ -712,7 +712,12 @@ def _json_safe(value: object) -> object:
 
 
 def _display_path(path: Path) -> str:
-    resolved = path.resolve()
+    try:
+        resolved = path.resolve()
+    except (OSError, RuntimeError):
+        # Error diagnostics must remain printable even for an unresolvable
+        # link. Python 3.11 reports symlink loops as RuntimeError.
+        return str(path)
     try:
         return resolved.relative_to(PROJECT_ROOT).as_posix()
     except ValueError:

@@ -2,7 +2,7 @@
 schema_version: continuity-code-note/v1
 entity_id: 8ae2c2fc-3996-4537-8fe0-8651f9dd0c23
 source: bundle.py
-source_sha256: 743d2b7f5e663ec5803a63725929f95610f27b34a6062cc59bd2ea06678b7576
+source_sha256: 3b2ae8c978857f89e45bc4d1590d20757d5a24efe7fcb949a78a82892bbd0190
 status: inferred
 ---
 
@@ -33,6 +33,8 @@ status: inferred
 既定existing_onlyでは一致する既存対が要る。generate_missingは対が無い場合に限り、PROJECT_ROOT配下のvar/generated/continuityへslug付きのbundle/manifestを新規作成する。生成内容と応答のschema検査が通ってから書込へ進む。対応する資料を持たない対象を、解決しただけで選定成功にはしない。
 
 ## 守る条件
+
+例示資料のルートと選択した種類のディレクトリがシンボリックリンクなら、列挙の前に範囲外として拒む。
 
 - task.idが同じでもsummaryが違う対、複数の候補対、片方だけある対を黙って選ばない。既存の不完全な対を生成で修復したことにしない。
 - 対象は厳密なid、安全なrepo内path、選択bundleの原資料宣言、宣言されたrelation端点から解く。未知対象を名前の類似から補わない。

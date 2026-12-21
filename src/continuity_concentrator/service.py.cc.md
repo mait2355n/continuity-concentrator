@@ -2,7 +2,7 @@
 schema_version: continuity-code-note/v1
 entity_id: 29c0b37a-600b-493e-b5b3-24057dbc2345
 source: service.py
-source_sha256: 3c071edf8f72eef481ff97815a1d4b86fa744d3ba6bf028e80459f6477d36e6d
+source_sha256: 2ec8416adad4aa1b17b7e93e6bfcf71d5d4eab17a78e7a3a9fd8609555f09c55
 status: inferred
 ---
 
@@ -28,6 +28,8 @@ status: inferred
 
 ## 入出力
 
+原資料の読取では、識別子、版番号、外側の JSON を合わせた実際の長さを上限から引く。最初の一行も入らなければ、応答全体に必要なバイト数を返す。`refresh_evidence` 付きの `update` は保存直前に対象ルートと全観測値を再確認する。確認後のファイル変更までは防げない。
+
 公開入口は `invoke(store, operation, arguments)`。`continuity-result/v1` のok・operation・data・errorを返し、操作名のhyphenをunderscoreへ揃える。未知操作や署名に合わない引数を拒む。`ContinuityService` の各メソッド自体はdataを返すため、公開応答全体の予算を要する利用はinvokeを通す。
 
 captureはpathだけの根拠をsnapshotにし、指定がないrelation改版をその時点の対象へ結び付けて一括保存する。updateは期待改版を必須とし、省略した著者欄を保持する。ingestは明示patternから原文と冒頭の文字通りの抜粋をdraftにする。自動の意味抽出ではない。
@@ -37,6 +39,8 @@ searchは照合結果・総候補件数・省略件数を返す。bundleは各�
 code_note三操作はproject_idとroot相対のコードpathを受ける。initはFILE.cc.mdのdraftだけを新規作成する。readは冒頭metadataを除くMarkdown全文と七節、コード・文書の観測hash、source_state・register_state・record_revisionを返す。syncは期待改版と両hashを受け、本文と二つの原文をnote記録へ保存する。文書が編集元で、同期はコードや文書へ書き戻さない。
 
 ## 守る条件
+
+置換の途中にある `superseded` の記録も、後継を探すときは辿る。末端が廃止済みならその状態を明示する。置換の対象が参照した版からさらに訂正され、廃止扱いでない場合は両者を残し、`supersession_revision_changed` を衝突欄に示す。循環のある経路は他の根から使い回さない。
 
 - `read`、`history`、`resolve`、`bundle`、`source_changes` は、表示名が「@」で始まっても末尾の「・UUID」で記録を読む。短縮名だけを渡すと同じ台帳内の別記録を指す場合がある。
 - `_read_ref` の変換は照会に限る。更新や移転には案件、UUID、改訂番号を照合して使う。関係先の版を自動取得する処理も従来のまま。
