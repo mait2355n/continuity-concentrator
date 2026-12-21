@@ -12,6 +12,6 @@ permissions:
 
 jobs:
   test:
-    uses: mait2355n/repository-tests/.github/workflows/continuity-concentrator.yml@f482e7c6938ae678653d48ca1b4399f1f6cc0b68
+    uses: mait2355n/repository-tests/.github/workflows/continuity-concentrator.yml@eb45c8cf7d460164a16dd4bd0376656f039bcee7
     with:
-      suite_ref: "f482e7c6938ae678653d48ca1b4399f1f6cc0b68"
+      suite_ref: "eb45c8cf7d460164a16dd4bd0376656f039bcee7"
