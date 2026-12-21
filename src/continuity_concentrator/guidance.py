@@ -21,7 +21,7 @@ _RULES = (
     ("correct", "correction hold decision", r"訂正|改め|変更|修正", r"保留"),
     ("withdraw", "withdrawal decision history", _CANCEL, _DECISION + r"|提案|案を|発言"),
     ("unread", "coverage gap history", _DECISION, r"未読|続き|その後|以降|末尾|後続", r"不明|未読|未確認|わから|分から|読[まめん]|確かめられな"),
-    ("wording", "matter target decision", r"文面|文章|書面|議事録|文言|原稿", r"承認|合意|許可|賛成", r"だけ|のみ|範囲|実行|増刷|公開|印刷"),
+    ("wording", "matter target decision", r"文面|文章|書面|議事録|文言|原稿", r"承認|合意|許可|賛成|同意|(?:よい|いい|問題ない)と言", r"だけ|のみ|範囲|実行|増刷|公開|印刷"),
     ("adopt-term", "definition target verdict", r"定義|用語|呼び名", _EDITION, _DECISION),
     ("authorship", "provenance originator formulator", r"発案|提案|案を(?:誰が)?出|考えた|考案|考え、", r"明文化|書[いき]|文にし|記述|記録者|まとめ|文章化|文章を整|文面を整"),
     ("neighbors", "reading question candidate", r"隣(?:は|って|が|も)[^。\n]{0,60}[?？]|(?:隣|それ|あれ|これ|どれ|前の案|指示語|代名詞)[^。\n]{0,32}(?:指す|指し|どれ|何の|曖昧|不明|わから|分から)|指示先が(?:不明|曖昧)"),
@@ -59,6 +59,8 @@ _RULES = (
 
 # Additional contrasts need not imply a specific example or disposition.
 _CONTRASTS = (
+    ("preference duty", "勧めと義務の区別", r"推奨|勧め|望ましい|とよい|ほうがいい", r"義務|必須|強制|任意"),
+    ("result coverage gap", "結果を確認した範囲", r"試し|検査|試験|検証|実験", r"結果|報告", r"未読|まだ見|まだ読|見ていな|読んでいな"),
     ("hold reject", "保留と棄却の区別", r"保留", r"不採用|棄却|却下"),
     ("proposal decision", "提案と決定の区別", r"提案|試案", r"決定|承認|採否|採用"),
     ("correction decision", "判断の訂正", r"訂正|修正", r"判断|決定|採否|採用"),

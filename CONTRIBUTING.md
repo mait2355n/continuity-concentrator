@@ -36,6 +36,22 @@ python3 "$suite_dir/continuity-concentrator/run.py" "$PWD" --python 3.13 --distr
 - `migration.py`: 旧資料をv1へ明示取込する。
 - `bundle.py`、`reference_resolver.py`: v0互換経路。v1台帳とは区別する。
 
+## 共通語彙の参照版を確かめる
+
+[Work Vocabulary](https://github.com/mait2355n/work-vocabulary) のチェックアウトを隣に置き、CC のルートから実行する。ローカルに対象のコミットがあれば通信は要らない。作業中の未コミットの変更は取り込まない。
+
+```sh
+python3 -IB tools/work_vocabulary.py ../work-vocabulary
+```
+
+更新するときは次の順で確認する。
+
+1. 共通語彙側で語義と制作例を確認し、使うコミットを決める。
+2. 上のコマンドに `--update <40桁のコミットID>` を付ける。指定した Git オブジェクトから二つの JSON ファイルを取得し、キー、例と語の対応を確認する。ロックは最後に更新する。中断した場合は前の版を復元するか、選んだ版を再度取り込む。
+3. `docs/work-vocabulary/` の差分、語の選び方、案内・出所の記述を見直す。試験側の `.github/workflows/continuity-concentrator.yml` で語彙の取得先も同じコミットに固定する。試験と本体の組合せを確かめてから公開する。
+
+通常の利用者はこの手順を実行する必要がない。
+
 ## 配布前
 
 配布したファイルが開発環境なしで動くかは、単体試験とは別に確認する。[検証範囲](docs/v1-verification.md)に実際の公開経路と失敗例を示す。戻す変更や未検証事項がある場合は、試験件数だけで隠さず変更説明に記す。

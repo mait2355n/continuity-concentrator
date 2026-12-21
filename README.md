@@ -28,6 +28,17 @@ continuity-concentrator resume-consultation --project demo --topic map --file ex
 
 この例のファイルはリポジトリのルートにある。自分で用意した JSON を標準入力から渡す場合は `--file -` を使う。MCP からは `continuity_query` の `resume_consultation` を呼び出せる。
 
+## 文脈に合う語を引く
+
+```sh
+continuity-concentrator guide --text '議事録の「採用する」は別の人の発言を引用したもの。'
+continuity-concentrator demo --guide
+```
+
+一つ目では「伝え方」が先頭に出る。引用した人が採用を決めたと読み違えないための注意点が `data.items[0].limit` に入る。二つ目では、地図の相談に「比較中の案」「未決の問い」が `data.guidance` として付く。
+
+[Work Vocabulary](https://github.com/mait2355n/work-vocabulary) から選んだ語義・用例・注意点を参考として表示する。案内を使うための追加取得や外部モデルは不要。通常の `bundle`、`resume-consultation` に `--guide` を付けると、その場の引継ぎ内容にも添えられる。[語を選ぶ仕組みと使い方](docs/guidance.md)を参照。
+
 ## 走り書きを残す
 
 文章がまだ案とも呼べない段階で、`note` にそのまま渡せる。次の例では一時ディレクトリだけを使う。台帳の場所は毎回 `--store` で指定する。
@@ -52,6 +63,7 @@ continuity-concentrator search --store "$work/store" --project map --query 地�
 | やりたいこと | 手引き |
 | --- | --- |
 | メモを残す、初版だけを渡す、訂正した資料の使い道を調べる | [走り書きと参照元](docs/notes-and-uses.md) |
+| 文脈に合う語義や注意点を知る | [共通語彙の参照](docs/guidance.md) |
 | 発言の訂正や撤回を追い、未決の相談に戻る | [相談の再開](docs/consultation.md) |
 | 保存、検索、原文の部分読取、判断の訂正 | [CLI と MCP の使い方](docs/v1-usage.md) |
 | コードの隣に説明を置き、確認した版を台帳へ写す | [隣接文書](docs/code-notes.md)・[実例](src/continuity_concentrator/paths.py.cc.md) |
@@ -63,7 +75,7 @@ continuity-concentrator search --store "$work/store" --project map --query 地�
 
 ## 更新する場合
 
-`0.2.0` では `continuity-concentrator --version` と `continuity-concentrator-mcp --version` の両方で版が分かる。以前の `0.1.0` には機能の異なる配布物がある。台帳の形式は v1 のまま。設定済みの MCP は更新後に再接続する。
+`0.3.0` で共通語彙を参照できるようになった。`continuity-concentrator --version` と `continuity-concentrator-mcp --version` の両方で版が分かる。以前の `0.1.0` には機能の異なる配布物がある。台帳の形式は v1 のまま。設定済みの MCP は更新後に再接続する。
 
 ```sh
 uv tool install --reinstall --python 3.13 git+https://github.com/mait2355n/continuity-concentrator.git

@@ -2,7 +2,7 @@
 schema_version: continuity-code-note/v1
 entity_id: df6e256e-33e0-4682-9d29-71d89c7c6502
 source: guidance.py
-source_sha256: 9249d735f51ef8f5e549bd127dab1e5a4b8426a337c2a99875e027ffd0001c91
+source_sha256: 27d6fe901cd41f4228c3e92634226845a92be4a9d9126203cd0cc907208eb255
 status: inferred
 ---
 

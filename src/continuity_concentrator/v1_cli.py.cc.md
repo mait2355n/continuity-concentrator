@@ -2,7 +2,7 @@
 schema_version: continuity-code-note/v1
 entity_id: ccff0629-706d-420f-be85-af481e607828
 source: v1_cli.py
-source_sha256: c16f04a38a6032e0f972e9a914966b142018ae9acc6eeee5b8e0dafa782dfcad
+source_sha256: a4457d9a28be29a2ddecee36670f76f9edd9f37bf8f5a4dfa9e28bafb6d1c391
 status: inferred
 ---
 
@@ -21,6 +21,8 @@ status: inferred
 隣接説明の三コマンドcode-note-init/read/syncもV1_COMMANDSへ登録し、add_parsersでそれぞれの引数を定める。runには専用の分岐を増やさず、argparseが作るpath・expected_revision等を共通経路で渡す。
 
 ## 入出力
+
+`guide` は `--text`、`--term`、`--file` のどれか一つを取り、台帳を使わずに共通の読取処理へ渡す。`demo`、`resume-consultation`、`bundle` は `--guide` があれば参考語を添える。
 
 `note` は `--text` または `--file` を一つだけ受ける。標準入力やファイルからは `_input_text` で改行を保って読み、構造化入力として解釈しない。`dependents` は起点の参照と任意の深さ、出力予算を渡す。
 

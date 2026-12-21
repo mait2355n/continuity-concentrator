@@ -13,7 +13,7 @@ plugins/continuity-concentrator/
   skills/continuity-concentrator/SKILL.md
 ```
 
-manifest の版は `0.2.0`。`skills: ./skills/` と `mcpServers: ./.mcp.json` から同梱物を参照する。技能の正本は `skills/continuity-concentrator/SKILL.md` で、プラグイン内コピーと完全一致させる。Python wheel には CLI/MCP、docs / examples と技能・プラグインの資源コピーが入る。Codexへの導入は上記プラグインディレクトリを明示配置して行う。
+manifest の版は `0.3.0`。`skills: ./skills/` と `mcpServers: ./.mcp.json` から同梱物を参照する。技能の正本は `skills/continuity-concentrator/SKILL.md` で、プラグイン内コピーと完全一致させる。Python wheel には CLI/MCP、docs / examples と技能・プラグインの資源コピーが入る。Codexへの導入は上記プラグインディレクトリを明示配置して行う。
 
 公開 v1 工具は読取用 `continuity_query` と書込用 `continuity_write`。応答は `continuity-result/v1`。`continuity_bundle` / `resolve_references` は v0 互換工具として残り、v1 台帳の読取には使わない。
 
@@ -22,7 +22,7 @@ manifest の版は `0.2.0`。`skills: ./skills/` と `mcpServers: ./.mcp.json` �
 Python 3.11 以上と、配布された wheel を用意する。実際の wheel の絶対パスを指定する。
 
 ```sh
-uv tool install /absolute/path/to/continuity_concentrator-0.2.0-py3-none-any.whl
+uv tool install /absolute/path/to/continuity_concentrator-0.3.0-py3-none-any.whl
 command -v continuity-concentrator-mcp
 continuity-concentrator-mcp --help
 ```

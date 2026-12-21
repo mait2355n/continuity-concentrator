@@ -2,7 +2,7 @@
 schema_version: continuity-code-note/v1
 entity_id: f263f1b0-a7e9-4f0a-86b5-5c58cd0a24f3
 source: mcp_server.py
-source_sha256: 6f721b71c3d52395554fc19ba748d26670ea6d444f88948967566e6abc2affd1
+source_sha256: 44eaed1d204cd5e131887fed9a537f061d8e08186bb883d892e4a340a13c16c7
 status: inferred
 ---
 
@@ -17,6 +17,8 @@ status: inferred
 `mcp` がサーバー実体。`READ_OPERATIONS` と `WRITE_OPERATIONS` がv1操作を分け、`_operational_call` が工具の種類に合う操作かとstore設定を確かめてservice.invokeへ渡す。`continuity_query` と `continuity_write` は構造化したv1結果を返す。`continuity_bundle` と `resolve_references` は旧モジュールへ直接渡す。`main` がstore指定を確定してmcp.runを呼ぶ。
 
 ## 入出力
+
+`continuity_query` の `guide` は台帳なしで `text` または `term` を受け取る。ファイルや保存先は指定できない。相談と束に `guide: true` を指定した場合だけ、参考欄も返す。
 
 `continuity_write` の `note` は原文を `text` で受け取り、ファイル名を開かない。`continuity_query` の `dependents` は既に記録された参照元と参照版を返す。参照先を選んで `read` する操作とは分けて使う。
 

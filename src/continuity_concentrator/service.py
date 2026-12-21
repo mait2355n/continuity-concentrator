@@ -463,7 +463,9 @@ class ContinuityService:
 
     def bundle(self, project_id: str, task: str, query: str = "", scope: str = "",
                refs: list[str] | None = None, required_kinds: list[str] | None = None,
-               max_bytes: int = DEFAULT_BUDGET) -> dict:
+               max_bytes: int = DEFAULT_BUDGET, guide: bool = False) -> dict:
+        if type(guide) is not bool:
+            fail("invalid_argument", "guide must be boolean.")
         self._query_args(query, scope, required_kinds)
         integer(max_bytes, "max_bytes", 512, MAX_BUDGET)
         if not isinstance(task, str) or not task.strip() or len(task) > 4000:
@@ -725,6 +727,14 @@ class ContinuityService:
             if data["budget"]["used_bytes"] <= max_bytes:
                 selected.append(rid)
         render(selected)
+        if guide:
+            from .guidance import for_bundle
+            # Keep exactly the same records, manifest and read-elision decision.
+            data["guidance"] = for_bundle(data, query)
+            size = _measure_budget("bundle", data)
+            if size > max_bytes:
+                fail("budget_too_small", "Increase max_bytes or retry without guide.",
+                     required_bytes=size, max_bytes=max_bytes)
         return data
 
     def resolve(self, project_id: str, refs: list[str], fields: list[str] | None = None,
@@ -874,9 +884,9 @@ class ContinuityService:
         return {"record": self._surface(updated), "old_path": old_path, "new_path": source["path"]}
 
 
-OPERATIONS = {"dependents", "note", "init", "project_add", "projects", "capture", "update", "ingest", "search", "source_changes", "bundle", "resolve", "read", "history", "check", "export", "restore", "relocate", "migrate_v0",
+OPERATIONS = {"guide", "dependents", "note", "init", "project_add", "projects", "capture", "update", "ingest", "search", "source_changes", "bundle", "resolve", "read", "history", "check", "export", "restore", "relocate", "migrate_v0",
               "code_note_init", "code_note_read", "code_note_sync"}
-BUDGETED = {"dependents", "search", "source_changes", "bundle", "resolve", "read", "history", "code_note_read"}
+BUDGETED = {"guide", "dependents", "search", "source_changes", "bundle", "resolve", "read", "history", "code_note_read"}
 
 
 def _measure_budget(operation: str, data: dict) -> int:
@@ -891,7 +901,7 @@ def _measure_budget(operation: str, data: dict) -> int:
     return json_bytes(envelope(operation, data))
 
 
-def invoke(store: Path | str, operation: str, arguments: dict | None = None) -> dict:
+def invoke(store: Path | str | None, operation: str, arguments: dict | None = None) -> dict:
     """Return the shared CLI/MCP envelope; caller chooses transport and exit code."""
     operation = operation.replace("-", "_") if isinstance(operation, str) else "invalid"
     try:
@@ -901,12 +911,20 @@ def invoke(store: Path | str, operation: str, arguments: dict | None = None) -> 
             arguments = {}
         if not isinstance(arguments, dict):
             fail("invalid_argument", "Operation arguments must be an object.")
-        method = getattr(ContinuityService(store), operation)
+        budget = arguments.get("max_bytes", DEFAULT_BUDGET)
+        if operation == "guide":
+            from .guidance import guide as method
+            if ("text" in arguments) == ("term" in arguments):
+                fail("invalid_argument", "Supply exactly one of text or term.")
+            arguments = {k: v for k, v in arguments.items() if k != "max_bytes"}
+        else:
+            if store is None:
+                fail("store_not_configured", "Select a register for this operation.")
+            method = getattr(ContinuityService(store), operation)
         try:
             inspect.signature(method).bind(**arguments)
         except TypeError as exc:
             fail("invalid_argument", str(exc))
-        budget = arguments.get("max_bytes", DEFAULT_BUDGET)
         if operation in BUDGETED:
             integer(budget, "max_bytes", 512, MAX_BUDGET)
         result = method(**arguments)
