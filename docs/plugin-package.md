@@ -13,7 +13,7 @@ plugins/continuity-concentrator/
   skills/continuity-concentrator/SKILL.md
 ```
 
-manifest の版は `0.1.0`。`skills: ./skills/` と `mcpServers: ./.mcp.json` から同梱物を参照する。技能の正本は `skills/continuity-concentrator/SKILL.md` で、プラグイン内コピーと完全一致させる。Python wheel には CLI/MCP、docs / examples と技能・プラグインの資源コピーが入る。Codexへの導入は上記プラグインディレクトリを明示配置して行う。
+manifest の版は `0.2.0`。`skills: ./skills/` と `mcpServers: ./.mcp.json` から同梱物を参照する。技能の正本は `skills/continuity-concentrator/SKILL.md` で、プラグイン内コピーと完全一致させる。Python wheel には CLI/MCP、docs / examples と技能・プラグインの資源コピーが入る。Codexへの導入は上記プラグインディレクトリを明示配置して行う。
 
 公開 v1 工具は読取用 `continuity_query` と書込用 `continuity_write`。応答は `continuity-result/v1`。`continuity_bundle` / `resolve_references` は v0 互換工具として残り、v1 台帳の読取には使わない。
 
@@ -22,7 +22,7 @@ manifest の版は `0.1.0`。`skills: ./skills/` と `mcpServers: ./.mcp.json` �
 Python 3.11 以上と、配布された wheel を用意する。実際の wheel の絶対パスを指定する。
 
 ```sh
-uv tool install /absolute/path/to/continuity_concentrator-0.1.0-py3-none-any.whl
+uv tool install /absolute/path/to/continuity_concentrator-0.2.0-py3-none-any.whl
 command -v continuity-concentrator-mcp
 continuity-concentrator-mcp --help
 ```
@@ -57,32 +57,15 @@ continuity-concentrator projects
 
 ## 個人用カタログへ登録する
 
-Codex の `plugin-creator` に付属する補助コマンドを使う。以下は同名プラグインがまだない場合の個人カタログへの初回導入。既存項目がある場合は内容と参照元を確認して後述の更新経路を使い、`--force` で無条件に置換しない。
+プラグインの配布元は本体の `plugins/continuity-concentrator/`。このディレクトリをカタログに登録してある場合は、カタログの名前と参照先を確かめる。以下はカタログ名が `personal` の例。
 
 ```sh
-cc_plugin_helpers="${CODEX_HOME:-$HOME/.codex}/skills/.system/plugin-creator/scripts"
-python3 "$cc_plugin_helpers/create_basic_plugin.py" continuity-concentrator \
-  --path "$HOME/plugins" --with-skills --with-mcp --with-marketplace
-cp -R /absolute/path/to/continuity-concentrator/plugins/continuity-concentrator/. \
-  "$HOME/plugins/continuity-concentrator/"
-python3 "$cc_plugin_helpers/validate_plugin.py" "$HOME/plugins/continuity-concentrator"
-cc_marketplace=$(python3 "$cc_plugin_helpers/read_marketplace_name.py")
-codex plugin add "continuity-concentrator@$cc_marketplace" --json
+codex plugin add continuity-concentrator@personal --json
 ```
 
-各補助コマンドが失敗したら、その地点で止めて原因を確認する。helperの配置が違う環境では `plugin-creator/SKILL.md` の現用位置に合わせる。既存カタログの別項目や表示順を維持し、新しい一件を追加する。個人用の既定 `~/.agents/plugins/marketplace.json` は自動探索されるため、存在確認に `codex plugin marketplace list` を使ったり、追加のmarketplace登録を行ったりしない。
+登録がまだなら、[プラグイン配置とカタログの仕様](https://developers.openai.com/plugins/build/plugins) に沿って、上記ディレクトリを参照する項目を追加する。個人のカタログで `./plugins/continuity-concentrator` を参照する構成なら、参照元に `.codex-plugin`、`.mcp.json`、`skills` も含めて配置する。既存の項目や別のプラグインを上書きしない。
 
-初回配置はホーム配下 `plugins/continuity-concentrator`、カタログ内のsourceは `./plugins/continuity-concentrator`。カタログ名は固定値を推定せず helper の出力を使う。別のカタログを使う場合だけ、その登録済みルートとsourceを確認する。[OpenAI 公式のプラグイン配置・カタログ仕様](https://developers.openai.com/plugins/build/plugins)
-
-既存の個人プラグインを更新する場合は、参照元のローカルコピーを確認して内容を更新し、既存版の基部を保ったcachebusterを付して再導入する。
-
-```sh
-cc_marketplace=$(python3 "$cc_plugin_helpers/read_marketplace_name.py")
-python3 "$cc_plugin_helpers/update_plugin_cachebuster.py" "$HOME/plugins/continuity-concentrator"
-codex plugin add "continuity-concentrator@$cc_marketplace" --json
-```
-
-既存の保存先指定は維持する。marketplace JSONを更新のたびに手編集する方式にはしない。新しい会話で技能と工具を読み込む。
+更新時はカタログの参照先にあるプラグインを新しい版で更新し、同じカタログから再導入する。保存先の設定を引き継ぎ、新しい会話で技能と工具を読み込む。CLI と MCP の両方で `--version` を確認する。
 
 ## 読み込みを確かめる
 
@@ -112,11 +95,9 @@ checkout では次を確認する。
 ```sh
 cmp skills/continuity-concentrator/SKILL.md \
   plugins/continuity-concentrator/skills/continuity-concentrator/SKILL.md
-uv run --python 3.13 --extra test python -m unittest discover -s tests -v
-uv run --python 3.13 python scripts/verify_distribution.py --help
 ```
 
-`cmp` は一致で終了0、差分ありで終了1。試験は正常終了0、失敗時は非0で検証内容を標準エラーへ出す。配布物検証の実行引数は `--help` で確認する。manifest 参照、MCP の実行ファイルと `--user-store`、技能コピーの一致は `tests/test_plugin_package.py` が検証する。これらの成功は利用者の Codex での読込を代替しない。
+`cmp` は一致で終了0、差分ありで終了1。manifest の参照、MCP の実行ファイルと `--user-store`、技能コピーの一致は[外部の回帰試験](../CONTRIBUTING.md)でも確認する。
 
 更新時は Python パッケージとプラグインの版・設定・技能を対応させ、導入済みコピーとカタログ参照先を確認して更新する。設定で独自に指定した保存先を保つ。台帳を保全してから実施し、更新後も `projects` と既知の記録の読取を確かめる。保全・復元は [v1 移行手順](v1-migration.md)を参照する。
 

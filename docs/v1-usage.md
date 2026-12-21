@@ -9,7 +9,7 @@
 Python 3.11 以上が必要。配布された wheel を、実際のファイルの絶対パスで指定する。
 
 ```sh
-uv tool install /absolute/path/to/continuity_concentrator-0.1.0-py3-none-any.whl
+uv tool install /absolute/path/to/continuity_concentrator-0.2.0-py3-none-any.whl
 continuity-concentrator --help
 continuity-concentrator-mcp --help
 ```
@@ -30,6 +30,10 @@ continuity-concentrator projects
 ```
 
 一つの台帳へ複数プロジェクトを登録できる。プロジェクト ID は検索境界、`root` は原資料の読取境界だ。`scope` は記録の分類で、ファイルアクセス権ではない。
+
+## 文章を先に残す
+
+本文だけなら `continuity-concentrator note --project my-project --text '水の音だけ覚えている。'` で保存できる。後でその一文の UUID を指定して `dependents` を使うと、そこから派生した記録を調べられる。[原文、訂正、依存関係の一巡](notes-and-uses.md)で試せる。
 
 ## 保存から訂正までの一巡
 

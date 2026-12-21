@@ -1,6 +1,6 @@
 # Continuity v1 contract
 
-Status: implementation contract, 2026-09-07. Requirements: `v1-plan.md` CC-01–13.
+Implementation contract for 0.2.0. Requirements: `v1-plan.md` CC-01–13.
 This contract defines the new operational register. Legacy v0 remains a separate compatibility surface.
 
 Repository profile: schema_version `continuity-public-profile/v1`; repository_id `continuity-concentrator`; public_surfaces are local CLI, MCP stdio and SQLite-backed records; commands are the operations in this contract; output_shapes are `continuity-result/v1`, `continuity-bundle/v1`, `continuity-record/v1`, `continuity-source-changes/v1` and `continuity-register-backup/v1`. Exception boundary: legacy v0 commands retain their own envelopes and example-only indexing. Non-goals: global conventions for other projects, arbitrary file access, external service integration, and automatic human acceptance.
@@ -95,16 +95,22 @@ The record surface maps role/composition/change checks to context/current_state/
 
 CLI: `code-note-init`, `code-note-read`, `code-note-sync`, all with `--path` and an explicit project/store. Read belongs to MCP continuity_query; init/sync to continuity_write. Unlike register-only writes, init deliberately creates a companion inside the selected root. Payload and front-matter shapes are [continuity-code-note-result/v1](schemas/continuity-code-note-result-v1.schema.json) and [continuity-code-note/v1](schemas/continuity-code-note-v1.schema.json). The [usage guide](code-notes.md) specifies seven required Markdown sections, error codes, observation and relocation limits.
 
-## Preview an open consultation (CLI only)
+## Free notes and reverse references
 
-`resume-consultation --project ID --topic ID --file JSON [--max-bytes N]` takes one explicitly selected JSON file or stdin (`-`) up to 16 MiB. It does not use a register, register operations, or MCP. The [input and example](consultation.md) describe the ordered statements, their scope, correction and decision targets, and the owner's final open question.
+`note(project_id, text, author="unspecified", label="メモ", scope="")` creates one new draft of kind `note` and returns its surface in `data.record`. Supply nonblank literal UTF-8 text up to 1 MiB. The CLI takes exactly one of `--text` or `--file` (use `-` for stdin). MCP `continuity_write` takes text only. Creation preserves whitespace and line endings in the body. The creation preview contains up to 240 characters, with a fallback if the prefix is blank. The action field records that no action was given. The caller can later author the preview independently. Use `read` with `body_only` and a revision for a literal handoff.
+
+`dependents(project_id, ref, depth=None, max_bytes=32768)` is a read operation. It returns one root and each reachable dependent once, including its UUID, current revision, declared author, kind, label, status and minimum distance. It reads the latest records in one project snapshot. It follows incoming `depends_on` and `derived_from` edges without substituting successors. `links` records the original direction from consumer to target. `revision_state` compares the target revision recorded by this edge to the latest target revision (`matched`, `changed`, `unpinned`). A direct match says nothing about upstream changes. `other_links` shows other in-project relations incident to returned nodes without traversing them. No source file is read. Only recorded uses are visible.
+
+Optional depth is an integer from 1 to 1000. `frontier` lists boundary nodes with additional unreached consumers. With no depth limit the walk ends when the queue empties, even on cycles. Responses over the byte limit fail with `budget_too_small`. See the [worked example](notes-and-uses.md).
+
+## Preview an open consultation
+
+`resume-consultation --project ID --topic ID --file JSON [--max-bytes N]` takes one explicitly selected JSON file or stdin (`-`) up to 16 MiB. The equivalent MCP read operation is `continuity_query` with `operation="resume_consultation"` and `arguments` containing `project_id`, `topic_id`, `document` (object or JSON text) and optional `max_bytes`. Neither path uses a register. The [input and example](consultation.md) describe the ordered statements, their scope, correction and decision targets, and the owner's final open question.
 
 The standard `continuity-result/v1` envelope has operation `resume_consultation`. On success, `data.successor` contains only the purpose, open question and current options when the caller declares the end verified. Otherwise it is empty. `data["以前の案・現状未確認"]` contains any historical options. `data.evidence` identifies the supplied source, participants, endpoint, statements and actions. The standard response budget applies. Contradictory references or incomplete statements fail with `invalid_consultation` and no partial view. The caller remains responsible for attribution, coverage and interpretation.
 
 ## Verification and remaining authority
 
-The parent owns package integration. Worker file ownership: W1 records.py/register.py plus register tests and v1 record schema; W2 sources.py plus source tests; parent service.py/entrypoints and docs. Inputs from other files are read-only for workers. Contract mismatches must be reported before divergent API implementation.
-Public-boundary tests use hand-written facts, not the production function as oracle. Test content-change with preserved mtime, CAS concurrency, interrupted transaction, budget near boundary, source path escape, same label/different UUID, backup restore and immutable snapshots. Real pilot must include a holdout case. Release tests run installed wheel from another cwd with schemas loaded from package assets.
-Final human acceptance remains pending until the user makes that judgment. No tool result or passed test sets it.
+The [companion suite](https://github.com/mait2355n/repository-tests/tree/main/continuity-concentrator) exercises public CLI and MCP flows in isolated stores. The product pins a specific revision in its [CI workflow](https://github.com/mait2355n/continuity-concentrator/blob/main/.github/workflows/ci.yml). See the [developer guide](../CONTRIBUTING.md) for the matching revision and distribution checks.
 
-Representative public execution and schema checks: `tests/test_service_v1.py` exercises separate-process CLI capture, correction, history and backup/restore; `tests/test_mcp_v1.py` exercises MCP stdio startup, fixed-store binding, writes, reads, restart and rejected operations; `tests/test_public_contract_v1.py` validates the published result/bundle schemas and rejects removed disclosure fields. Run `python -m unittest discover -s tests -v`. `python scripts/verify_distribution.py --python 3.11 --offline` (and 3.13) builds and installs the actual wheel outside the checkout, denies original-checkout reads, and exercises CLI/MCP and legacy migration. Evidence is emitted as a separate report with artifact hashes.
+A passing check covers only the tested inputs and observations. It cannot grant approval or authorize the actions described by stored text.

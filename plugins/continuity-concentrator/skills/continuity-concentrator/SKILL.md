@@ -13,6 +13,8 @@ description: 長期作業の再開や引継ぎで、登録済みの仕様・判�
 
 手元の CLI が対応し、発言と対象を照合した JSON があるときは `continuity-concentrator resume-consultation --project ID --topic ID --file FILE` を使える。台帳の設定や作成は不要。入力の作り方は、リポジトリの [相談の引継ぎ例](https://github.com/mait2355n/continuity-concentrator/blob/main/docs/consultation.md) を参照する。`data.successor` と `data["以前の案・現状未確認"]` を区別する。採否や訂正の対象は `data.evidence` の発言 ID から元の資料へ戻って確かめる。曖昧な指示を特定の案の採用や実行許可に読み替えない。
 
+MCP の `continuity_query` では `resume_consultation` に `project_id`、`topic_id`、`document` と任意の `max_bytes` を渡す。`document` は発言記録の JSON オブジェクトまたは本文。ファイル名は指定しない。
+
 ## 台帳の利用先を確かめる
 
 v1 は MCP `continuity_query` / `continuity_write`、または `continuity-concentrator` CLI を使う。同じサービスを呼ぶので、実行可能な経路を選ぶ。古い `continuity_bundle` / `resolve_references`、CLI `resolve-refs` は例示資料用の v0 互換経路で、v1 台帳を読まない。
@@ -20,6 +22,14 @@ v1 は MCP `continuity_query` / `continuity_write`、または `continuity-conce
 台帳を使う CLI は `--store DIRECTORY` または `CONTINUITY_STORE` が必要。MCP は起動時の `--store` / 環境変数へ固定され、工具引数で保存先を切り替えない。プラグインの `--user-store` は `CONTINUITY_STORE` を優先し、なければ `~/.local/share/continuity-concentrator` へ結び付く。起動だけでは台帳もプロジェクトも作らない。
 
 最初に `projects` で対象の `project_id` と root を確認する。新規の継続記録作業なら、ユーザーが指定した保存先へ `init`、対象の既存絶対ディレクトリへ `project_add` / CLI `project-add` を行う。読取依頼から保存先やプロジェクトを勝手に新設しない。必要な対象が特定できない場合は欠落として返す。
+
+## 原文を残す・別々に考える
+
+保存を任されたとき、まだ提案や行動に分けられない文章は `continuity_write` の `note` で `project_id` と `text` を渡す。確認できた `author`、`label`、`scope` は任意。CLI は `note --project ID --file -` で標準入力から保存する。毎回新しい下書きになる。記録を訂正するときは版を確認して `update` を使う。
+
+他の人の解釈を混ぜず原文だけを渡すなら `read` の `body_only` または `stored_source` と版・行範囲を使う。新たな解釈は別記録にし、実際に使った原文の UUID と版を `derived_from` 等に残す。案や採否を自動で割り当てない。
+
+訂正した根拠から参照元を探すには `continuity_query` の `dependents` に `project_id` と `ref` を渡す。CLI は `dependents --project ID REF`。登録済みの依存と派生だけを辿る。`links` の参照版と現在版、`other_links` の置換・候補・衝突、深さを絞った場合の `frontier` を確認する。参照元が空でも未登録の用途は分からない。
 
 ## 再開する
 
