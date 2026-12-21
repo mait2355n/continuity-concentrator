@@ -13,7 +13,7 @@ import tempfile
 import yaml
 
 
-V1_COMMANDS = {"init", "project-add", "projects", "capture", "update", "ingest", "search", "source-changes", "bundle", "resolve", "read", "history", "check", "export", "import", "relocate", "request", "migrate-v0",
+V1_COMMANDS = {"dependents", "note", "init", "project-add", "projects", "capture", "update", "ingest", "search", "source-changes", "bundle", "resolve", "read", "history", "check", "export", "import", "relocate", "request", "migrate-v0",
                "code-note-init", "code-note-read", "code-note-sync", "resume-consultation", "demo"}
 
 
@@ -31,7 +31,7 @@ def add_parsers(subparsers: argparse._SubParsersAction) -> None:
             continue
         parser = subparsers.add_parser(name, help=f"v1 continuity register: {name}")
         parser.add_argument("--store", type=Path, default=None, help="explicit register directory; defaults to CONTINUITY_STORE")
-        if name in {"project-add", "capture", "update", "ingest", "search", "source-changes", "bundle", "resolve", "read", "history", "check", "relocate", "migrate-v0", "code-note-init", "code-note-read", "code-note-sync"}:
+        if name in {"dependents", "note", "project-add", "capture", "update", "ingest", "search", "source-changes", "bundle", "resolve", "read", "history", "check", "relocate", "migrate-v0", "code-note-init", "code-note-read", "code-note-sync"}:
             parser.add_argument("--project", dest="project_id", required=True)
         if name in {"code-note-init", "code-note-read", "code-note-sync"}:
             parser.add_argument("--path", required=True, help="project-relative code file; companion is FILE.cc.md")
@@ -45,6 +45,13 @@ def add_parsers(subparsers: argparse._SubParsersAction) -> None:
             parser.add_argument("--label")
         if name in {"capture", "update", "import", "request"}:
             parser.add_argument("--file", required=True, help="JSON/YAML input or - for stdin")
+        if name == "note":
+            content = parser.add_mutually_exclusive_group(required=True)
+            content.add_argument("--text", help="literal text of a new draft note")
+            content.add_argument("--file", help="plain UTF-8 file, or - for stdin (no JSON/YAML parsing)")
+            parser.add_argument("--author", default="unspecified")
+            parser.add_argument("--label", default="メモ")
+            parser.add_argument("--scope", default="")
         if name == "capture":
             parser.add_argument("--expect", dest="expected_revision", type=int)
             parser.add_argument("--refresh-evidence", action="store_true")
@@ -82,7 +89,9 @@ def add_parsers(subparsers: argparse._SubParsersAction) -> None:
             parser.add_argument("refs", nargs="+")
             parser.add_argument("--path", dest="paths", action="append")
             parser.add_argument("--context-lines", type=int, default=3)
-        if name in {"read", "history"}:
+        if name == "dependents":
+            parser.add_argument("--depth", type=int, help="limit reverse lookup to this many hops (1-1000)")
+        if name in {"dependents", "read", "history"}:
             parser.add_argument("ref")
         if name == "read":
             parser.add_argument("--evidence-index", type=int)
@@ -92,7 +101,7 @@ def add_parsers(subparsers: argparse._SubParsersAction) -> None:
             parser.add_argument("--allow-changed", action="store_true")
             parser.add_argument("--body", dest="body_only", action="store_true")
             parser.add_argument("--stored-source", action="store_true")
-        if name in {"search", "source-changes", "bundle", "resolve", "read", "history", "code-note-read"}:
+        if name in {"dependents", "search", "source-changes", "bundle", "resolve", "read", "history", "code-note-read"}:
             parser.add_argument("--max-bytes", type=int, default=32768)
         if name == "export":
             parser.add_argument("--output", type=Path)
@@ -264,7 +273,11 @@ def run(args: argparse.Namespace) -> int:
         if not store:
             raise ValueError("Pass --store or set CONTINUITY_STORE to an explicit register directory.")
         output = values.pop("output", None)
-        if operation == "capture":
+        if operation == "note":
+            path = values.pop("file")
+            if path is not None:
+                values["text"] = _input_text(path)
+        elif operation == "capture":
             values["record"] = _input(values.pop("file"))
         elif operation == "update":
             values["patch"] = _input(values.pop("file"))

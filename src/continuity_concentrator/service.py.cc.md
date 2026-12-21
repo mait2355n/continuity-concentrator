@@ -2,7 +2,7 @@
 schema_version: continuity-code-note/v1
 entity_id: 29c0b37a-600b-493e-b5b3-24057dbc2345
 source: service.py
-source_sha256: 2ec8416adad4aa1b17b7e93e6bfcf71d5d4eab17a78e7a3a9fd8609555f09c55
+source_sha256: 402c1069391bab78c794b9e5923f42761a8f40642982ad7c712238aee56cd4a4
 status: inferred
 ---
 
@@ -27,6 +27,8 @@ status: inferred
 |`invoke` / `envelope` / `_measure_budget`|公開操作集合・署名・例外包と、成功応答全体の正規JSON計量|
 
 ## 入出力
+
+`note` は原文と任意の作者・見出し・範囲を受け取り、毎回新しい下書きを作る。`dependents` は起点の識別子を確かめ、一案件の最新版一覧を[参照元の検索](dependents.py.cc.md)へ渡す。通常の `bundle` の選択は拡げない。
 
 原資料の読取では、識別子、版番号、外側の JSON を合わせた実際の長さを上限から引く。最初の一行も入らなければ、応答全体に必要なバイト数を返す。`refresh_evidence` 付きの `update` は保存直前に対象ルートと全観測値を再確認する。確認後のファイル変更までは防げない。
 

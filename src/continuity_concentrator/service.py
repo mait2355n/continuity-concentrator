@@ -12,6 +12,7 @@ import re
 from pathlib import Path
 from typing import Any
 
+from .dependents import registered_uses
 from .records import CORE_FIELDS, ContinuityError, canonical_json, identity, json_bytes, utc_now
 from .register import Register
 from .sources import check_evidence, discover_sources, read_excerpt, snapshot_source
@@ -143,6 +144,22 @@ class ContinuityService:
         from .code_notes import sync_note
         return sync_note(self, project_id, path, expected_revision,
                          expected_note_sha256, expected_source_sha256)
+
+    def note(self, project_id: str, text: str, author: str = "unspecified",
+             label: str = "メモ", scope: str = "") -> dict:
+        """Save the supplied text verbatim. A note has no implied next action."""
+        if not isinstance(text, str) or not text.strip():
+            fail("invalid_argument", "text must contain non-whitespace characters.")
+        record = {
+            "kind": "note", "status": "draft", "author": author, "label": label,
+            "scope": scope, "body": text,
+            "record_surface": {
+                "context": "作成時の原文（冒頭240字まで）",
+                "current_state": text[:240] if text[:240].strip() else "（本文を参照）",
+                "action": "指定なし", "detail_refs": [],
+            },
+        }
+        return {"record": self._surface(self.register.put(record, project_id=project_id))}
 
     def capture(self, project_id: str, record: dict | list[dict],
                 expected_revision: int | None = None, expected_revisions: dict | None = None,
@@ -432,6 +449,17 @@ class ContinuityService:
         if rid not in index:
             fail("reference_not_found", "Reference is absent from the selected project.", ref=ref)
         return rid
+
+    def dependents(self, project_id: str, ref: str, depth: int | None = None,
+                   max_bytes: int = DEFAULT_BUDGET) -> dict:
+        """Trace recorded uses without broadening the context of a normal bundle."""
+        integer(max_bytes, "max_bytes", 512, MAX_BUDGET)
+        if depth is not None:
+            integer(depth, "depth", 1, 1000)
+        # Resolve identity first. All versions and links come from one subsequent
+        # list_records read, including the root's possibly newer revision.
+        root = self.register.get(_read_ref(ref), project_id=project_id)["entity_id"]
+        return registered_uses(self.register.list_records(project_id), root, depth)
 
     def bundle(self, project_id: str, task: str, query: str = "", scope: str = "",
                refs: list[str] | None = None, required_kinds: list[str] | None = None,
@@ -846,9 +874,9 @@ class ContinuityService:
         return {"record": self._surface(updated), "old_path": old_path, "new_path": source["path"]}
 
 
-OPERATIONS = {"init", "project_add", "projects", "capture", "update", "ingest", "search", "source_changes", "bundle", "resolve", "read", "history", "check", "export", "restore", "relocate", "migrate_v0",
+OPERATIONS = {"dependents", "note", "init", "project_add", "projects", "capture", "update", "ingest", "search", "source_changes", "bundle", "resolve", "read", "history", "check", "export", "restore", "relocate", "migrate_v0",
               "code_note_init", "code_note_read", "code_note_sync"}
-BUDGETED = {"search", "source_changes", "bundle", "resolve", "read", "history", "code_note_read"}
+BUDGETED = {"dependents", "search", "source_changes", "bundle", "resolve", "read", "history", "code_note_read"}
 
 
 def _measure_budget(operation: str, data: dict) -> int:

@@ -15,8 +15,8 @@ from continuity_concentrator.reference_resolver import build_reference_resolutio
 mcp = FastMCP("continuity-concentrator", json_response=True)
 
 _store: str | None = os.environ.get("CONTINUITY_STORE")
-READ_OPERATIONS = {"resume_consultation", "projects", "search", "source_changes", "bundle", "resolve", "read", "history", "check", "export", "code_note_read"}
-WRITE_OPERATIONS = {"init", "project_add", "capture", "update", "ingest", "restore", "relocate", "migrate_v0", "code_note_init", "code_note_sync"}
+READ_OPERATIONS = {"dependents", "resume_consultation", "projects", "search", "source_changes", "bundle", "resolve", "read", "history", "check", "export", "code_note_read"}
+WRITE_OPERATIONS = {"note", "init", "project_add", "capture", "update", "ingest", "restore", "relocate", "migrate_v0", "code_note_init", "code_note_sync"}
 
 
 def _operational_call(operation: str, arguments: dict[str, Any], *, write: bool) -> dict:
@@ -36,7 +36,7 @@ def _operational_call(operation: str, arguments: dict[str, Any], *, write: bool)
 
 @mcp.tool(annotations={"readOnlyHint": True, "destructiveHint": False, "openWorldHint": False}, structured_output=True)
 def continuity_query(operation: str, arguments: dict[str, Any]) -> dict[str, Any]:
-    """v1 reads: projects, search, source_changes, bundle, resolve, read, history, check, export, code_note_read.
+    """v1 reads: projects, dependents, search, source_changes, bundle, resolve, read, history, check, export, code_note_read.
 
     resume_consultation takes project_id, topic_id and document (a JSON
     object or its literal JSON text), optional max_bytes. No file or store.
@@ -45,6 +45,8 @@ def continuity_query(operation: str, arguments: dict[str, Any]) -> dict[str, Any
     required_kinds, max_bytes. read takes ref and optional evidence_index,
     start_line/line_count/revision. Resolve takes refs and optional fields.
     search view=index returns compact candidates with unchanged lexical ranking.
+    dependents takes project_id/ref, optional depth/max_bytes. Follows recorded
+    uses only. Check frontier for further hops and other_links for untraversed relations.
     source_changes takes project_id/refs, optional paths/context_lines/max_bytes;
     it compares saved/current evidence bytes, not semantic correctness.
     code_note_read takes project_id/path and optional max_bytes; it reads the
@@ -56,8 +58,10 @@ def continuity_query(operation: str, arguments: dict[str, Any]) -> dict[str, Any
 
 @mcp.tool(annotations={"readOnlyHint": False, "destructiveHint": False, "openWorldHint": False}, structured_output=True)
 def continuity_write(operation: str, arguments: dict[str, Any]) -> dict[str, Any]:
-    """v1 writes: init, project_add, capture, update, ingest, restore, relocate, migrate_v0, code_note_init, code_note_sync.
+    """v1 writes: init, project_add, note, capture, update, ingest, restore, relocate, migrate_v0, code_note_init, code_note_sync.
 
+    note takes project_id and literal text, optional author/label/scope.
+    It always creates a separate draft, without classifying or executing text.
     project_add takes project_id/root. capture takes project_id/record and
     expected_revision for updates. ingest takes project_id/patterns, optional
     exclude/dry_run. Register writes preserve history and do not modify code.

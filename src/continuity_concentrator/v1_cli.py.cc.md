@@ -2,7 +2,7 @@
 schema_version: continuity-code-note/v1
 entity_id: ccff0629-706d-420f-be85-af481e607828
 source: v1_cli.py
-source_sha256: 838b9026a31f74a6b19d706e636af69d05d7f911c92a5b9d004292f31d899962
+source_sha256: c16f04a38a6032e0f972e9a914966b142018ae9acc6eeee5b8e0dafa782dfcad
 status: inferred
 ---
 
@@ -21,6 +21,8 @@ status: inferred
 隣接説明の三コマンドcode-note-init/read/syncもV1_COMMANDSへ登録し、add_parsersでそれぞれの引数を定める。runには専用の分岐を増やさず、argparseが作るpath・expected_revision等を共通経路で渡す。
 
 ## 入出力
+
+`note` は `--text` または `--file` を一つだけ受ける。標準入力やファイルからは `_input_text` で改行を保って読み、構造化入力として解釈しない。`dependents` は起点の参照と任意の深さ、出力予算を渡す。
 
 台帳操作には `--store` 又は `CONTINUITY_STORE` が必要。`--file -` は標準入力で、通常のJSON/YAML入力は16MiBまで。importのbackupはこの著述用上限を継承せずJSON全体を読む。captureはrecord、updateはpatchと任意のhash表、requestは指定operationへの構造化引数になる。
 
