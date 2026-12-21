@@ -6,9 +6,11 @@
 
 |利用場面|確認する挙動と失敗|試験入口|
 |---|---|---|
+|走り書きと原文の引渡し|下書きの独立性、作者未指定、原文の改行、初版の部分読取、誤った工具からの操作拒否|`test_free_notes`|
+|参照元の確認|枝の合流、循環、訂正後の版、候補の分離、深さと応答予算の境界|`test_dependents`|
 |資料の取込|原文・hash保持、範囲外・リンク・非UTF-8・過大資料の拒否|`test_sources_v1`、`test_service_v1`|
 |保存と再開|別プロセス再開、不変な旧版、版競合、一括失敗の巻戻し、明示移設|`test_register_v1`、`test_service_v1`|
-|未決の相談|同名の案、引用者と発案者、訂正・撤回・採否の対象、末尾未確認、入力衝突、台帳不要のCLI|`test_consultation`|
+|未決の相談|同名の案、引用者と発案者、訂正・撤回・採否の対象、末尾未確認、入力衝突、台帳不要のCLIとMCP|`test_consultation`、`test_public_start`|
 |必要な理解を選ぶ|同名別UUID、scope、空振り、関係、不足と未確認を保持する|`test_service_v1`、`test_maintenance_v1`|
 |古さを見つける|mtimeに依存しないhash照合、依存版の変化、削除、差分の欠落・予算制約|`test_source_changes`、`test_sources_v1`|
 |部分訂正|省略欄の保全、観測後の原資料変化と版競合を拒否|`test_maintenance_v1`|
@@ -20,19 +22,11 @@
 
 ## 再実行
 
-Python 3.11以上とuvを用意し、リポジトリのルートで実行する。
+[開発手順](../CONTRIBUTING.md)で本体が指定した[回帰試験](https://github.com/mait2355n/repository-tests/tree/main/continuity-concentrator)を取得する。上表の試験名は試験側の `continuity-concentrator/tests/`、配布・公開検証用のスクリプトは同じく `continuity-concentrator/scripts/` に対応する。
 
-```sh
-uv sync --locked --extra test --python 3.13
-uv run --locked python -m unittest discover -s tests -v
-uv run --locked python scripts/verify_distribution.py --python 3.13
-```
+試験側の `run.py` に `--distribution` を指定すると、wheel と sdist を構築し、別の作業ディレクトリから導入済みの CLI と MCP を実行する。元の開発場所を読まずに相談の再開、原文とその使い道の取出し、説明文の同期、退避・復元、旧資料の移行を確認する。
 
-配布検証はwheelとsdistを構築し、一時環境へ導入する。別cwdからCLIとMCPを実行する現在の検査には、新しい説明の作成・著述・読取・同期と、既存文書・古いhash・予算の拒否経路も含む。操作数は実際のreportで確認する。元のcheckoutへの読取を拒むため、開発環境に偶然あるファイルで成功することを防ぐ。
-
-検証結果と配布物は既定で `var/distribution-test/` に作られ、公開するソースには含めない。各reportに環境、実行したコマンド、配布物のhash、応答を残す。`--offline` はPython・ビルド・実行依存が取得済みの場合だけ使える。Python 3.11の経路は `--python 3.11` で別に確認する。
-
-`scripts/verify_pilot.py` は、利用者が明示した資料と期待事項を使う評価用の道具である。他プロジェクトや個人の台帳を自動で探索しない。入力、原資料の由来、期待事項、初回の不足、追加読取と残件を保存して用いる。
+通常は一時領域を終了時に片付ける。`--save-dist` に新しいディレクトリ名を指定すると、配布物と対応するコミット・ハッシュの記録を保存できる。`--offline` は Python とビルド・実行依存を取得済みの場合に使う。
 
 ## 結果を読める範囲
 

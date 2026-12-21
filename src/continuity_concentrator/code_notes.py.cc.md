@@ -41,7 +41,7 @@ status: inferred
 
 [register.py](register.py) の `_connection`、`_project`、`_insert_record` と records表に局所的に接続する。位置の別UUID衝突を版比較と同じ取引で拒むための結合であり、Registerの変更時に再確認を要する。[records.py](records.py) の正規化と既存状態・関係契約を再利用し、[sources.py](sources.py) のディレクトリ記述子に固定した読取とサイズ制限を使う。
 
-公開接続は [service.py](service.py)、[v1_cli.py](v1_cli.py)、[mcp_server.py](mcp_server.py)。運用と書式は [コードの隣に理解を置く](../../docs/code-notes.md)、版・履歴は [v1契約](../../docs/v1-contract.md)、独立した公開操作試験は [test_code_notes.py](../../tests/test_code_notes.py)。リンクはソース配布の配置を基準とする。
+公開接続は [service.py](service.py)、[v1_cli.py](v1_cli.py)、[mcp_server.py](mcp_server.py)。運用と書式は [コードの隣に理解を置く](../../docs/code-notes.md)、版・履歴は [v1契約](../../docs/v1-contract.md)、独立した公開操作試験は [test_code_notes.py](https://github.com/mait2355n/repository-tests/blob/main/continuity-concentrator/tests/test_code_notes.py)。リンクはソース配布の配置を基準とする。
 
 ## 変更時の確認
 
